@@ -58,10 +58,11 @@ services:
       - s3-veri:/data
       - ./araclar/s3.json:/etc/seaweedfs/s3.json:ro
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:9333/cluster/status"]
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8333/status || wget -q -O /dev/null http://127.0.0.1:9333/cluster/status"]
       interval: 10s
       timeout: 5s
       retries: 12
+      
 
   # Kovaları bir kez oluşturur ve çıkar: ham · islenmis · tablolar
   s3-kur:
