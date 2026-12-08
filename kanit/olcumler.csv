@@ -1,0 +1,4 @@
+﻿Metrik,Değer
+Ortalama Sorgu Gecikmesi (ms),0.42
+p99 Sorgu Gecikmesi (ms),1.33
+p99 Sorgu Gecikmesi Hedefi (ms),<=2000
