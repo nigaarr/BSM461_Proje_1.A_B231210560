@@ -1,0 +1,19 @@
+KUSUR ÖRNEKLERİ · grup B231210560 · Kafka 'satislar' · 10,366 mesaj · 2026-12-11 16:56
+
+1) ÇARPIK ANAHTAR
+   urun_id=1 tek başına mesajların %19.9'i (2,059/10,366); ilk 10 ürün: %51.3
+   Bölüm başına mesaj (anahtar urun_id): 0: 2,441, 1: 4,285, 2: 3,640 · en dolu / ortalama = 1.24
+
+2) GEÇ OLAY (Kafka'ya varış - olay_zamani > 30 sn): 598 mesaj (%5.77), en geç 30.0 dk
+
+3) TEKRAR EDEN OLAY (birebir aynı mesaj): 16 (%0.15)
+
+4) KİRLİ KAYIT (eksik alan / boş değer): 20 (%0.19)
+
+ÖRNEKLER
+   kirli: boş değer: ['siparis_id'] · bölüm 2 / ofset 425
+      {"olay_zamani": "2026-12-04T17:23:27.927Z", "siparis_id": null, "magaza_id": 13, "urun_id": 297, "adet": 1, "birim_fiyat": 1948.84, "tur": "satis"}
+   tekrar: ilk bölüm 2 / ofset 459, kopya bölüm 2 / ofset 460
+      {"olay_zamani": "2026-12-04T17:23:28.933Z", "siparis_id": "S000000896", "magaza_id": 18, "urun_id": 444, "adet": 2, "birim_fiyat": 1016.48, "tur": "satis"}
+   gec: 22.4 dk geç (Kafka'ya varış 2026-12-04T16:45:47+00:00) · bölüm 2 / ofset 1
+      {"olay_zamani": "2026-12-04T16:23:25.796Z", "siparis_id": "S000000002", "magaza_id": 5, "urun_id": 1, "adet": 5, "birim_fiyat": 1648.22, "tur": "satis"}
