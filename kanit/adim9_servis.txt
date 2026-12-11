@@ -1,0 +1,7 @@
+=== ADIM 9 SERVIS DEPOSU (MONGODB) OLCUM SONUCLARI ===
+Kritik Stok Kaydi Sayisi          : 38
+Magaza Verimlilik Kaydi Sayisi    : 20
+Sorgu: magaza 13 kritik stok    -> 4 belge
+Ortalama Sorgu Gecikmesi          : 0.46 ms
+p99 Sorgu Gecikmesi (Hedef <=2000): 1.06 ms
+Ornek Sorgu Ciktisi               : {'_id': '2026-12-11T19:15:00Z_13_5', 'baslangic_stok': 55, 'guncel_stok': -71, 'magaza': {'magaza_id': 13, 'sehir': 'İzmir'}, 'net_degisim': -126, 'pencere_baslangic': datetime.datetime(2026, 12, 11, 19, 15), 'pencere_bitis': datetime.datetime(2026, 12, 11, 19, 20), 'urun': {'urun_id': 5, 'kategori': 'ev', 'marka': 'marka-37'}}

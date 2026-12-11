@@ -1,0 +1,30 @@
+Kaynak: s3a://islenmis/satis/temiz · son gün = 2026-12-10
+
+=== 1. Delta tablosuna ilk yazma (v0): son gün hariç ===
+v0 yazıldı (7.9 sn)
+
+=== 2. İkinci yazma (v1): yeni gün 2026-12-10 eklenir (append) ===
+v1 yazıldı (0.9 sn)
+
+=== 3. DESCRIBE HISTORY ===
++-------+-------------------+---------+---------+-------------+--------+
+|version|timestamp          |operation|mode     |numOutputRows|numFiles|
++-------+-------------------+---------+---------+-------------+--------+
+|0      |2026-12-11 18:56:54|WRITE    |Overwrite|2805845      |13      |
+|1      |2026-12-11 18:56:55|WRITE    |Append   |182171       |1       |
++-------+-------------------+---------+---------+-------------+--------+
+
+=== 4. Zaman yolculuğu: versionAsOf=0 ile güncel sürümün karşılaştırması ===
+versionAsOf=0 : 2.805.845 satır · 13 gün
+güncel (v1)   : 2.988.016 satır · 14 gün
+fark          : 182.171 satır = 2026-12-10 günü
+versionAsOf=0 içinde 2026-12-10 satırı: 0
++----------+------+
+|     tarih| count|
++----------+------+
+|2026-12-10|182171|
+|2026-12-09|182211|
+|2026-12-08|182178|
++----------+------+
+only showing top 3 rows
+

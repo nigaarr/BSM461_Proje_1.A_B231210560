@@ -1,0 +1,11 @@
+=== ADIM 11 AKIŞ ÖLÇÜMÜ · yeniden · konu=satislar · kök=s3a://tablolar ===
+Üreticinin 'gönderilen' sayısı        :     15.000
+Kafka'daki mesaj (tekrarlar dahil)     :     15.034
+  kusurlu (süzgeçte atılan)            :         29
+  tekrar (aynı siparis_id + zaman)     :         34
+Sayılması gereken tekil geçerli olay   :     14.971
+  geç gelen (>30 sn)                   :          0  (%0.0)
+  gecikmesi watermark'ı (2 dk) aşan   :          0  (%0.0)
+Akış tablosunda sayılan (olay_sayisi)  :     14.971
+FARK (gereken − sayılan)               :          0  (%0.0)
+→ fark = 0: her olay sonuca tam bir kez yansıdı.

@@ -86,3 +86,48 @@ Z10_Kalite,bos_deger_toplam,1,2966,alan,is/veri_kalitesi.py 2026-12-11 17:43
 Z10_Kalite,karantina_kayit,1,5997,kayit,is/veri_kalitesi.py 2026-12-11 17:43
 Z10_Kalite,tekrar_kayit,1,5987,kayit,is/veri_kalitesi.py 2026-12-11 17:43
 Z10_Kalite,temiz_tekil_kayit,1,2988016,kayit,is/veri_kalitesi.py 2026-12-11 17:43
+Z7_Delta,v0_satir,1,2805845,satir,adim10_delta.py --mod surum 2026-12-11 18:57
+Z7_Delta,v1_satir,1,2988016,satir,adim10_delta.py --mod surum 2026-12-11 18:57
+Z7_Delta,v1_eklenen_gun_satir,1,182171,satir,adim10_delta.py --mod surum 2026-12-11 18:57
+Z7_Atomiklik,delta_once_satir,1,2988016,satir,adim10_delta.py --mod hazirla --bicim delta 2026-12-11 18:57
+Z7_Atomiklik,delta_kesinti_sonrasi_satir,1,8964048,satir (-1 = okunamadi),adim10_delta.py --mod kontrol --bicim delta 2026-12-11 18:59
+Z7_Atomiklik,delta_klasordeki_parquet,1,56,dosya,adim10_delta.py --mod kontrol --bicim delta 2026-12-11 18:59
+Z7_Atomiklik,delta_yetim_dosya,1,14,dosya,adim10_delta.py --mod kontrol --bicim delta 2026-12-11 18:59
+Z7_Atomiklik,parquet_once_satir,1,2988016,satir,adim10_delta.py --mod hazirla --bicim parquet 2026-12-11 19:00
+Z7_Atomiklik,parquet_kesinti_sonrasi_satir,1,8964048,satir (-1 = okunamadi),adim10_delta.py --mod kontrol --bicim parquet 2026-12-11 19:01
+Z7_Atomiklik,parquet_klasordeki_parquet,1,42,dosya,adim10_delta.py --mod kontrol --bicim parquet 2026-12-11 19:01
+Z7_Atomiklik,parquet_kesinti_sonrasi_satir,1,8964048,satir (-1 = okunamadi),adim10_delta.py --mod kontrol --bicim parquet 2026-12-11 19:02
+Z7_Atomiklik,parquet_klasordeki_parquet,1,42,dosya,adim10_delta.py --mod kontrol --bicim parquet 2026-12-11 19:02
+Z7_Atomiklik,parquet_once_satir,1,2988016,satir,adim10_delta.py --mod hazirla --bicim parquet 2026-12-11 19:03
+Z7_Atomiklik,parquet_once_satir,1,2988016,satir,adim10_delta.py --mod hazirla --bicim parquet 2026-12-11 19:04
+Z7_Atomiklik,parquet_once_satir,1,2988016,satir,adim10_delta.py --mod hazirla --bicim parquet 2026-12-11 19:05
+Z7_Atomiklik,delta_once_satir,1,2988016,satir,adim10_delta.py --mod hazirla --bicim delta 2026-12-11 19:08
+Z8_Akis,yeniden_uretici_gonderilen,1,15000,olay,is/adim11_akis_olcum.py --konu satislar 2026-12-11 19:29
+Z8_Akis,yeniden_kafka_mesaj,1,15034,mesaj,is/adim11_akis_olcum.py --konu satislar 2026-12-11 19:29
+Z8_Akis,yeniden_tekil_gecerli,1,14971,olay,is/adim11_akis_olcum.py --konu satislar 2026-12-11 19:29
+Z8_Akis,yeniden_gec_olay,1,0,olay,is/adim11_akis_olcum.py --konu satislar 2026-12-11 19:29
+Z8_Akis,yeniden_wm_asan_olay,1,0,olay,is/adim11_akis_olcum.py --konu satislar 2026-12-11 19:29
+Z8_Akis,yeniden_sayilan,1,14971,olay,is/adim11_akis_olcum.py --konu satislar 2026-12-11 19:29
+Z8_Akis,yeniden_fark,1,0,olay,is/adim11_akis_olcum.py --konu satislar 2026-12-11 19:29
+Z8_Akis,yeniden_fark_orani,1,0.0,yuzde,is/adim11_akis_olcum.py --konu satislar 2026-12-11 19:29
+Z8_Akis,gec_kart_uretici_gonderilen,1,15000,olay,is/adim11_akis_olcum.py --konu satislar_gec_kart 2026-12-11 19:40
+Z8_Akis,gec_kart_kafka_mesaj,1,15028,mesaj,is/adim11_akis_olcum.py --konu satislar_gec_kart 2026-12-11 19:40
+Z8_Akis,gec_kart_tekil_gecerli,1,14968,olay,is/adim11_akis_olcum.py --konu satislar_gec_kart 2026-12-11 19:40
+Z8_Akis,gec_kart_gec_olay,1,805,olay,is/adim11_akis_olcum.py --konu satislar_gec_kart 2026-12-11 19:40
+Z8_Akis,gec_kart_wm_asan_olay,1,771,olay,is/adim11_akis_olcum.py --konu satislar_gec_kart 2026-12-11 19:40
+Z8_Akis,gec_kart_sayilan,1,14323,olay,is/adim11_akis_olcum.py --konu satislar_gec_kart 2026-12-11 19:40
+Z8_Akis,gec_kart_fark,1,645,olay,is/adim11_akis_olcum.py --konu satislar_gec_kart 2026-12-11 19:40
+Z8_Akis,gec_kart_fark_orani,1,4.309,yuzde,is/adim11_akis_olcum.py --konu satislar_gec_kart 2026-12-11 19:40
+Z8_Akis,gec_030_uretici_gonderilen,1,15000,olay,is/adim11_akis_olcum.py --konu satislar_gec_030 2026-12-11 19:50
+Z8_Akis,gec_030_kafka_mesaj,1,15036,mesaj,is/adim11_akis_olcum.py --konu satislar_gec_030 2026-12-11 19:50
+Z8_Akis,gec_030_tekil_gecerli,1,14976,olay,is/adim11_akis_olcum.py --konu satislar_gec_030 2026-12-11 19:50
+Z8_Akis,gec_030_gec_olay,1,4553,olay,is/adim11_akis_olcum.py --konu satislar_gec_030 2026-12-11 19:50
+Z8_Akis,gec_030_wm_asan_olay,1,4327,olay,is/adim11_akis_olcum.py --konu satislar_gec_030 2026-12-11 19:50
+Z8_Akis,gec_030_sayilan,1,11332,olay,is/adim11_akis_olcum.py --konu satislar_gec_030 2026-12-11 19:50
+Z8_Akis,gec_030_fark,1,3644,olay,is/adim11_akis_olcum.py --konu satislar_gec_030 2026-12-11 19:50
+Z8_Akis,gec_030_fark_orani,1,24.332,yuzde,is/adim11_akis_olcum.py --konu satislar_gec_030 2026-12-11 19:50
+Z6_Servis,kritik_stok_belge,1,38,belge,adim9_servis.py 2026-12-11 19:53
+Z6_Servis,magaza_verimlilik_belge,1,20,belge,adim9_servis.py 2026-12-11 19:53
+Z6_Servis,sorgu_sonuc_belge,1,4,belge,adim9_servis.py 2026-12-11 19:53
+Z6_Servis,mongo_ort_sorgu_ms,100,0.46,ms,adim9_servis.py 2026-12-11 19:53
+Z6_Servis,mongo_p99_sorgu_ms,100,1.06,ms,adim9_servis.py 2026-12-11 19:53

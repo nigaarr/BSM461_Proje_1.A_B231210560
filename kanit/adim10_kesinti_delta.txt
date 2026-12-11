@@ -1,0 +1,10 @@
+[delta] klasördeki .parquet dosyası: 56 (_temporary içinde: 0)
+[delta] tablo OKUNABİLİYOR · SATIR SAYISI: 8.964.048
+[delta] günlükteki (aktif) dosya: 42 · günlükte olmayan yetim dosya: 14
++-------+-------------------+---------+-------------+
+|version|timestamp          |operation|numOutputRows|
++-------+-------------------+---------+-------------+
+|0      |2026-12-11 18:57:49|WRITE    |2988016      |
+|1      |2026-12-11 18:58:52|WRITE    |8964048      |
++-------+-------------------+---------+-------------+
+

@@ -1,0 +1,11 @@
+=== ADIM 11 AKIŞ ÖLÇÜMÜ · gec_030 · konu=satislar_gec_030 · kök=s3a://tablolar/deney_gec_030 ===
+Üreticinin 'gönderilen' sayısı        :     15.000
+Kafka'daki mesaj (tekrarlar dahil)     :     15.036
+  kusurlu (süzgeçte atılan)            :         24
+  tekrar (aynı siparis_id + zaman)     :         36
+Sayılması gereken tekil geçerli olay   :     14.976
+  geç gelen (>30 sn)                   :      4.553  (%30.402)
+  gecikmesi watermark'ı (2 dk) aşan   :      4.327  (%28.893)
+Akış tablosunda sayılan (olay_sayisi)  :     11.332
+FARK (gereken − sayılan)               :      3.644  (%24.332)
+→ fark > 0: bu olaylar watermark'tan sonra geldiği için pencereye girmedi (kayıp sınırı kartta %0,1).

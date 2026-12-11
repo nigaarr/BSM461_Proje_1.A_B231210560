@@ -1,0 +1,11 @@
+=== ADIM 11 AKIŞ ÖLÇÜMÜ · gec_kart · konu=satislar_gec_kart · kök=s3a://tablolar/deney_gec_kart ===
+Üreticinin 'gönderilen' sayısı        :     15.000
+Kafka'daki mesaj (tekrarlar dahil)     :     15.028
+  kusurlu (süzgeçte atılan)            :         32
+  tekrar (aynı siparis_id + zaman)     :         28
+Sayılması gereken tekil geçerli olay   :     14.968
+  geç gelen (>30 sn)                   :        805  (%5.378)
+  gecikmesi watermark'ı (2 dk) aşan   :        771  (%5.151)
+Akış tablosunda sayılan (olay_sayisi)  :     14.323
+FARK (gereken − sayılan)               :        645  (%4.309)
+→ fark > 0: bu olaylar watermark'tan sonra geldiği için pencereye girmedi (kayıp sınırı kartta %0,1).
