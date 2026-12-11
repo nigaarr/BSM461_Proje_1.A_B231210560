@@ -76,7 +76,7 @@ dosyalar = delta_dosyalari("tablolar", "satis/akis_kritik_stok")
 if dosyalar:
     df = con.execute(f"SELECT * FROM read_parquet({dosyalar!r}) WHERE kritik").fetchdf()
     belgeler = [{
-        "_id": f"{r.pencere_baslangic:%Y-%m-%dT%H:%M}_{int(r.magaza_id)}_{int(r.urun_id)}",
+        "_id": f"{r.pencere_baslangic:%Y-%m-%dT%H:%M:%S}Z_{int(r.magaza_id)}_{int(r.urun_id)}",  # pencere_magaza_urun
         "pencere_baslangic": r.pencere_baslangic.to_pydatetime(),
         "pencere_bitis": r.pencere_bitis.to_pydatetime(),
         "magaza": {"magaza_id": int(r.magaza_id), "sehir": r.sehir},
