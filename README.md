@@ -83,12 +83,15 @@ docker compose exec spark spark-submit is/toplu_sorular.py
 docker compose exec spark spark-submit is/adim8_analiz.py
 # Z2 kodek, Z3 bölümleme/tuzlama, Z5 performans kararı → kanit/olcumler.csv, kanit/explain-1.txt
 docker compose exec spark spark-submit is/adim6_7_8_olcum.py
-# Delta Lake: iki sürüm, DESCRIBE HISTORY, versionAsOf ile zaman yolculuğu
-docker compose exec spark spark-submit adim10_delta.py
-# Delta atomiklik deneyi (Z7): v0 yaz → büyük üstüne yazmayı Ctrl+C ile kes → tablo v0'da mı?
-docker compose exec spark spark-submit adim10_delta.py --mod hazirla
-docker compose exec spark spark-submit adim10_delta.py --mod kesinti   # ilerlemeyi görünce Ctrl+C
-docker compose exec spark spark-submit adim10_delta.py --mod kontrol
+# Delta Lake (Z7): toplu çıktı → v0 (son gün hariç) + v1 (yeni gün append), DESCRIBE HISTORY, versionAsOf=0
+docker compose exec spark spark-submit adim10_delta.py --mod surum
+# Yarıda kesme deneyi: önce Delta, sonra aynısı çıplak Parquet ile (--bicim parquet)
+docker compose exec spark spark-submit adim10_delta.py --mod hazirla --bicim delta
+docker compose exec spark spark-submit adim10_delta.py --mod kesinti --bicim delta   # ilerlemeyi görünce Ctrl+C
+docker compose exec spark spark-submit adim10_delta.py --mod kontrol --bicim delta
+docker compose exec spark spark-submit adim10_delta.py --mod hazirla --bicim parquet
+docker compose exec spark spark-submit adim10_delta.py --mod kesinti --bicim parquet # ilerlemeyi görünce Ctrl+C
+docker compose exec spark spark-submit adim10_delta.py --mod kontrol --bicim parquet
 ```
 
 İş çalışırken Spark UI: <http://localhost:4040>
@@ -138,8 +141,26 @@ Akış işi iki soruyu cevaplar ve her mikro-yığını Delta tablolarına **MER
 | Kritik stok (< 20 adet) | 5 dk sabit (tumbling) | `s3a://tablolar/satis/akis_kritik_stok` |
 | Mağaza başına saatlik net ciro | 1 saat sabit | `s3a://tablolar/satis/akis_saatlik_ciro` |
 
-Watermark 2 dakika; checkpoint `s3a://tablolar/checkpoint/satis/`. Geç veri deneyi için:
-`--gec-orani 0.3` (üretici) ve gerekirse `--watermark "5 minutes"` (akış işi).
+Watermark 2 dakika; checkpoint `s3a://tablolar/checkpoint/satis/`. Konu silinip yeniden
+oluşturulduysa eski checkpoint'teki ofsetler geçersizdir: ilk çalıştırmaya `--sifirla` ekleyin.
+
+**Sayım ölçümü** — `is/adim11_akis_olcum.py` konudaki bütün mesajları toplu okur, akış işiyle aynı süzgeç ve
+tekilleştirmeyi uygular ve akış tablosundaki `olay_sayisi` toplamıyla karşılaştırır (fark > 0: watermark'ın
+kaçırdığı olay, fark < 0: iki kez sayılan olay) → `kanit/olcumler.csv` (`Z8_Akis`).
+
+```bash
+# Geç veri deneyi — her oran ayrı konu ve ayrı kök (sonuçlar karışmasın); üretici 5 dk, akış 7 dk
+docker compose exec araclar python araclar/uretici.py --grup B231210560 --sablon satis --hiz 50 --sure 300 --konu satislar_gec_kart
+docker compose exec spark spark-submit akis_sorular.py --konu satislar_gec_kart --kok s3a://tablolar/deney_gec_kart --sifirla --sure 420
+docker compose exec spark spark-submit is/adim11_akis_olcum.py --konu satislar_gec_kart --kok s3a://tablolar/deney_gec_kart --etiket gec_kart --gonderilen <N>
+# aynısı --gec-orani 0.3 ile: konu satislar_gec_030, kök s3a://tablolar/deney_gec_030, etiket gec_030
+
+# Yeniden başlatma deneyi — geç veri kapalı (fark yalnızca kayıp/çift sayımı göstersin), asıl konu ve kök
+docker compose exec araclar python araclar/uretici.py --grup B231210560 --sablon satis --hiz 50 --sure 300 --gec-orani 0
+docker compose exec spark spark-submit akis_sorular.py --cikti s3 --sifirla     # ~90 sn sonra Ctrl+C
+docker compose exec spark spark-submit akis_sorular.py --cikti s3 --sure 360    # --sifirla YOK: checkpoint'ten devam
+docker compose exec spark spark-submit is/adim11_akis_olcum.py --konu satislar --kok s3a://tablolar --etiket yeniden --gonderilen <N>
+```
 
 ### 7. Kırılma deneyi (Adım 14, Z11)
 
@@ -180,7 +201,7 @@ docker compose --profile arama --profile pano --profile servis down -v  # durdur
 | `adim9_servis.py` | Adım 9 — gerçek hat çıktısını MongoDB'ye yükleme (gömülü belge modeli) ve p99 ölçümü |
 | `adim10_delta.py` | Adım 10 — Delta Lake sürümleri, zaman yolculuğu ve Ctrl+C atomiklik deneyi |
 | `akis_sorular.py` | Adım 11 — iki akış sorusu (Kafka → Spark → Delta) |
-| `akis_q1.py` | Adım 11 — yalnızca 1. akış sorusunun ilk denemesi (geliştirme sürümü) |
+| `is/adim11_akis_olcum.py` | Adım 11 — geç veri ve yeniden başlatma deneylerinin sayım ölçümü |
 | `kanit/` | Ekran görüntüleri, senaryo kartı, ölçümler (`olcumler.csv`) |
 | `rapor/` | Proje raporu ve ödev yönergesi |
 

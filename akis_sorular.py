@@ -32,6 +32,9 @@ ap.add_argument("--watermark", default="2 minutes", help="watermark süresi (ge�
 ap.add_argument("--konu", default="satislar", help="Kafka konusu (kırılma deneyi ayrı konu kullanır)")
 ap.add_argument("--kok", default="s3a://tablolar",
                 help="çıktı tabloları ve checkpoint kökü (kırılma deneyi asıl tabloları bozmasın diye)")
+ap.add_argument("--sifirla", action="store_true",
+                help="başlamadan önce bu kökteki checkpoint ve akış tablolarını sil (konu silinip yeniden "
+                     "oluşturulduysa eski ofsetler geçersizdir; deneyler temiz başlasın diye)")
 ap.add_argument("--ilerleme", default=None,
                 help="her mikro-yığının ilerleme özetini (girdi, hız, gecikme, geride kalan ofset) JSONL olarak ekle")
 a = ap.parse_args()
@@ -43,6 +46,14 @@ TABLO_Q2 = f"{a.kok}/satis/akis_saatlik_ciro"
 
 spark = SparkSession.builder.appName("BSM461_Akis_Sorulari").getOrCreate()
 spark.sparkContext.setLogLevel("ERROR")
+
+if a.sifirla:
+    for yol in (CHECKPOINT, TABLO_Q1, TABLO_Q2):
+        p = spark._jvm.org.apache.hadoop.fs.Path(yol)
+        fs = p.getFileSystem(spark._jsc.hadoopConfiguration())
+        if fs.exists(p):
+            fs.delete(p, True)
+            print(f"silindi: {yol}", flush=True)
 
 sema = StructType([
     StructField("olay_zamani", StringType(), True),

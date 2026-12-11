@@ -9,7 +9,9 @@ Elle yazılmış örnek kayıt yoktur; belgeler S3'teki gerçek çıktılardan �
   docker compose exec araclar python adim9_servis.py
 Ön koşul: is/toplu_sorular.py çalışmış olmalı; kritik stok için akis_sorular.py --cikti s3.
 """
+import csv
 import json
+import os
 import sys
 import time
 from urllib.parse import unquote
@@ -117,3 +119,19 @@ else:
 print(f"Ortalama Sorgu Gecikmesi          : {ort:.2f} ms")
 print(f"p99 Sorgu Gecikmesi (Hedef <=2000): {p99:.2f} ms")
 print("Ornek Sorgu Ciktisi               :", sonuc[0] if sonuc else "-")
+
+# ── 4. Kanıt: kanit/olcumler.csv (rapor tablosu bu satırlardan doldurulur)
+yol = "/kit/kanit/olcumler.csv"
+yeni = not os.path.exists(yol)
+kaynak = f"adim9_servis.py {time.strftime('%Y-%m-%d %H:%M')}"
+with open(yol, "a", newline="", encoding="utf-8") as f:
+    w = csv.writer(f)
+    if yeni:
+        w.writerow(["Bilesen", "Metrik", "Tekrar", "Sonuc", "Birim", "Kaynak"])
+    w.writerows([
+        ["Z6_Servis", "kritik_stok_belge", 1, kritik.count_documents({}), "belge", kaynak],
+        ["Z6_Servis", "magaza_verimlilik_belge", 1, magaza.count_documents({}), "belge", kaynak],
+        ["Z6_Servis", "sorgu_sonuc_belge", 1, len(sonuc), "belge", kaynak],
+        ["Z6_Servis", "mongo_ort_sorgu_ms", 100, round(ort, 2), "ms", kaynak],
+        ["Z6_Servis", "mongo_p99_sorgu_ms", 100, round(p99, 2), "ms", kaynak],
+    ])

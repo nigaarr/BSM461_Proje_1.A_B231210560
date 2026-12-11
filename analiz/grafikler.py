@@ -102,8 +102,14 @@ fig, ax = plt.subplots(figsize=(8, 4.6))
 xs = [min(x), max(x)]
 ax.plot(xs, [kesen + egim * v for v in xs], color=IKINCIL, linewidth=1, linestyle="--", zorder=1)
 ax.scatter(x, y, s=44, color=MAVI, edgecolors="white", linewidths=1.5, zorder=2)
-for r, xi, yi in zip(q2, x, y):
-    ax.annotate(f"M{r['magaza_id']}", (xi, yi), xytext=(5, 3), textcoords="offset points",
+# Ciro düzeyleri: en düşük düzeyin katları (~1x, 2x, 3x) — mağazalar bu düzeylerde kümeleniyor
+taban = min(y)
+duzey = [round(v / taban) for v in y]
+en = max(q2, key=lambda r: float(r["gunluk_m2_verimliligi_tl"]))
+# Kalabalık en alt düzeyde yalnızca m² verimliliği en yüksek mağaza etiketlenir (etiketler üst üste binmesin)
+etiketli = [(r, xi, yi) for r, xi, yi, d in zip(q2, x, y, duzey) if d > 1 or r is en]
+for i, (r, xi, yi) in enumerate(sorted(etiketli, key=lambda t: t[1])):
+    ax.annotate(f"M{r['magaza_id']}", (xi, yi), xytext=(5, 6 if i % 2 else -11), textcoords="offset points",
                 fontsize=7.5, color=IKINCIL)
 ax.set_xlabel("Mağaza alanı (m²)")
 ax.set_ylabel("Günlük ortalama net ciro (milyon TL)")
@@ -112,11 +118,17 @@ ax.set_axisbelow(True)
 ax.set_title(f"Toplu Soru 2 — Mağaza alanı ve günlük ciro ({len(q2)} mağaza, Pearson r = {tr(r_p)})",
              loc="left", fontsize=10)
 kaydet(fig, os.path.join(k, "grafik_toplu_q2.png"))
-en = max(q2, key=lambda r: float(r["gunluk_m2_verimliligi_tl"]))
+gruplar = {}
+for d, yi in zip(duzey, y):
+    gruplar.setdefault(d, []).append(yi)
+duzey_metni = ", ".join(f"{len(v)} mağaza ~{tr(statistics.mean(v), 1)} milyon TL"
+                        for d, v in sorted(gruplar.items()))
 bulgular.append(
     f"Grafik 2: Mağaza alanı ile günlük ortalama net ciro arasındaki Pearson korelasyonu r = {tr(r_p)} "
     f"({len(q2)} mağaza); m² verimliliği en yüksek mağaza M{en['magaza_id']} ({en['sehir']}, "
-    f"{en['metrekare']} m², günde {tr(float(en['gunluk_m2_verimliligi_tl']))} TL/m²).")
+    f"{en['metrekare']} m², günde {tr(float(en['gunluk_m2_verimliligi_tl']))} TL/m²). Günlük ciro "
+    f"{len(gruplar)} düzeyde kümeleniyor ({duzey_metni}); aynı düzey içinde alan büyüdükçe ciro artmadığı için "
+    f"küçük mağazalar m² verimliliğinde öne çıkıyor.")
 
 # ───────────────── Grafik 3 (isteğe bağlı) — akış hattı: 5 dakikalık pencere başına olay
 akis_yol = os.path.join(k, "akis_olay_sayisi.csv")
