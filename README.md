@@ -6,7 +6,7 @@
 | **Şube** | 1.A |
 | **Şablon** | Şablon 2 — Gerçek zamanlı satış ve stok takibi (`--sablon satis`) |
 | **Üyeler** | Javid Ahmadzada (`B231210560`) · Nigar Abdullayeva (`B231210561`) · Rafig Abdullayev (`B231210566`) |
-| **Rapor** | `rapor/` klasörü (SABIS'e PDF olarak yüklenir) |
+| **Rapor** | `rapor/`|
 
 Bir mağaza zincirinin satış, iade ve stok girişi olaylarını Kafka üzerinden gerçek zamanlı işleyen
 (kritik stok uyarısı, saatlik ciro) ve 14 günlük geçmiş veri üzerinde Spark ile toplu analiz yapan
