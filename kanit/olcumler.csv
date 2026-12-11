@@ -51,3 +51,38 @@ Z3_Bolumleme,kafka_en_dolu_bolum_ort_orani,1,1.24,kat,kanit/kusur_ornekleri.txt 
 Z10_Kalite,kafka_gec_olay_orani,1,5.77,yuzde,kanit/kusur_ornekleri.txt
 Z10_Kalite,kafka_tekrar_orani,1,0.15,yuzde,kanit/kusur_ornekleri.txt
 Z10_Kalite,kafka_kirli_orani,1,0.19,yuzde,kanit/kusur_ornekleri.txt
+Z1_Olcek,ham_satir,1,3000000,olay,is/toplu_donusum.py 2026-12-11 17:39
+Z1_Olcek,ham_jsonl_boyut,1,440.85,MiB,is/toplu_donusum.py 2026-12-11 17:39
+Z1_Olcek,olay_basina_bayt,1,154,bayt,is/toplu_donusum.py 2026-12-11 17:39
+Z2_Bicim,jsonl_sorgu_sn,1,6.04,saniye,is/toplu_donusum.py 2026-12-11 17:39
+Z2_Bicim,parquet_sorgu_sn,1,0.85,saniye,is/toplu_donusum.py 2026-12-11 17:39
+Z2_Bicim,parquet_hizlanma,1,7.12,kat,is/toplu_donusum.py 2026-12-11 17:39
+Z2_Bicim,temiz_parquet_snappy_boyut,1,68.21,MiB,is/toplu_donusum.py 2026-12-11 17:39
+Z2_Bicim,depolama_tasarrufu,1,84.5,yuzde,is/toplu_donusum.py 2026-12-11 17:39
+Z2_Bicim,parquet_yazim_sn,1,26.01,saniye,is/toplu_donusum.py 2026-12-11 17:39
+Z4_NesneDeposu,ham_jsonl_dosya_sayisi,1,14,dosya,is/toplu_donusum.py 2026-12-11 17:39
+Z4_NesneDeposu,temiz_parquet_dosya_sayisi,1,14,dosya,is/toplu_donusum.py 2026-12-11 17:39
+Z4_NesneDeposu,temiz_parquet_ort_dosya,1,4.87,MiB,is/toplu_donusum.py 2026-12-11 17:39
+Z10_Kalite,kirli_kayit,1,5997,kayit,is/toplu_donusum.py 2026-12-11 17:39
+Z10_Kalite,tekrar_kayit,1,5987,kayit,is/toplu_donusum.py 2026-12-11 17:39
+Z10_Kalite,temiz_tekil_kayit,1,2988016,kayit,is/toplu_donusum.py 2026-12-11 17:39
+Z2_Kodek,snappy_boyut_mb,1,68.22,MB,is/adim6_7_8_olcum.py 2026-12-11 17:39
+Z2_Kodek,snappy_okuma_sn,3,0.8,saniye,is/adim6_7_8_olcum.py 2026-12-11 17:39
+Z2_Kodek,zstd_boyut_mb,1,47.82,MB,is/adim6_7_8_olcum.py 2026-12-11 17:39
+Z2_Kodek,zstd_okuma_sn,3,0.39,saniye,is/adim6_7_8_olcum.py 2026-12-11 17:39
+Z2_Kodek,gzip_boyut_mb,1,46.64,MB,is/adim6_7_8_olcum.py 2026-12-11 17:39
+Z2_Kodek,gzip_okuma_sn,3,0.32,saniye,is/adim6_7_8_olcum.py 2026-12-11 17:39
+Z3_Bolumleme,urun_id_en_buyuk_anahtar_payi,1,20.14,yuzde,is/adim6_7_8_olcum.py 2026-12-11 17:39
+Z3_Bolumleme,urun_id_en_dolu_ort_orani,1,2.83,kat,is/adim6_7_8_olcum.py 2026-12-11 17:39
+Z3_Bolumleme,magaza_id_en_buyuk_anahtar_payi,1,10.76,yuzde,is/adim6_7_8_olcum.py 2026-12-11 17:39
+Z3_Bolumleme,magaza_id_en_dolu_ort_orani,1,2.0,kat,is/adim6_7_8_olcum.py 2026-12-11 17:39
+Z3_Bolumleme,tarih_en_buyuk_anahtar_payi,1,10.37,yuzde,is/adim6_7_8_olcum.py 2026-12-11 17:39
+Z3_Bolumleme,tarih_en_dolu_ort_orani,1,2.39,kat,is/adim6_7_8_olcum.py 2026-12-11 17:39
+Z3_Bolumleme,urun_id_tuzlama_sonrasi_oran,1,1.36,kat,is/adim6_7_8_olcum.py 2026-12-11 17:39
+Z5_Toplu,once_200part_sortmerge_ort_sn,3,1.79,saniye,is/adim6_7_8_olcum.py 2026-12-11 17:39
+Z5_Toplu,sonra_8part_broadcast_ort_sn,3,0.28,saniye,is/adim6_7_8_olcum.py 2026-12-11 17:39
+Z10_Kalite,eksik_alan_toplam,1,3031,alan,is/veri_kalitesi.py 2026-12-11 17:43
+Z10_Kalite,bos_deger_toplam,1,2966,alan,is/veri_kalitesi.py 2026-12-11 17:43
+Z10_Kalite,karantina_kayit,1,5997,kayit,is/veri_kalitesi.py 2026-12-11 17:43
+Z10_Kalite,tekrar_kayit,1,5987,kayit,is/veri_kalitesi.py 2026-12-11 17:43
+Z10_Kalite,temiz_tekil_kayit,1,2988016,kayit,is/veri_kalitesi.py 2026-12-11 17:43

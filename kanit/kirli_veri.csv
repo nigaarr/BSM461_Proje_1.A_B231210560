@@ -1,0 +1,19 @@
+kusur,alan,kayit_sayisi,oran_yuzde,islem
+eksik_alan,siparis_id,459,0.0153,karantinaya ayrildi (s3a://islenmis/satis/kirli_kayitlar)
+bos_deger,siparis_id,494,0.0165,karantinaya ayrildi (s3a://islenmis/satis/kirli_kayitlar)
+eksik_alan,magaza_id,489,0.0163,karantinaya ayrildi (s3a://islenmis/satis/kirli_kayitlar)
+bos_deger,magaza_id,493,0.0164,karantinaya ayrildi (s3a://islenmis/satis/kirli_kayitlar)
+eksik_alan,urun_id,538,0.0179,karantinaya ayrildi (s3a://islenmis/satis/kirli_kayitlar)
+bos_deger,urun_id,490,0.0163,karantinaya ayrildi (s3a://islenmis/satis/kirli_kayitlar)
+eksik_alan,adet,515,0.0172,karantinaya ayrildi (s3a://islenmis/satis/kirli_kayitlar)
+bos_deger,adet,481,0.016,karantinaya ayrildi (s3a://islenmis/satis/kirli_kayitlar)
+eksik_alan,birim_fiyat,513,0.0171,karantinaya ayrildi (s3a://islenmis/satis/kirli_kayitlar)
+bos_deger,birim_fiyat,510,0.017,karantinaya ayrildi (s3a://islenmis/satis/kirli_kayitlar)
+eksik_alan,tur,517,0.0172,karantinaya ayrildi (s3a://islenmis/satis/kirli_kayitlar)
+bos_deger,tur,498,0.0166,karantinaya ayrildi (s3a://islenmis/satis/kirli_kayitlar)
+toplam_kusurlu,-,5997,0.1999,karantinaya ayrildi (s3a://islenmis/satis/kirli_kayitlar)
+kusurlu_icinde_tekrar,-,10,0.0003,karantinada (iki kopya birlikte)
+tekrar,siparis_id,5987,0.1996,dropDuplicates(siparis_id) ile atildi
+birim_fiyat_kurtarilabilir,birim_fiyat,1023,0.0341,"urun basina farkli fiyat sayisi en fazla 1; doldurulmadi, karantinada"
+temiz_tekil,-,2988016,99.6005,s3a://islenmis/satis/temiz
+toplam_ham_satir,-,3000000,100.0,-

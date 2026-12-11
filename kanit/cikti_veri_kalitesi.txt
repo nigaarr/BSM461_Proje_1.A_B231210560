@@ -1,0 +1,21 @@
+
+=========== Z10 KIRLI VERI OZETI ===========
+Toplam ham satir        : 3,000,000
+  siparis_id   eksik:    459  bos:    494
+  magaza_id    eksik:    489  bos:    493
+  urun_id      eksik:    538  bos:    490
+  adet         eksik:    515  bos:    481
+  birim_fiyat  eksik:    513  bos:    510
+  tur          eksik:    517  bos:    498
+Kusurlu satir (metin)   : 5,997
+Karantina (sema kurali) : 5,997  (esit, tutarli)
+Temiz satirda tekrar    : 5,987
+Temiz tekil kayit       : 2,988,016
+Toplam kontrol          : 5,997 + 5,987 + 2,988,016 = 3,000,000 (ham 3,000,000)
+  -> kanit/kirli_veri.csv (18 satir)
+
+=========== GRAFIK VERISI ===========
+  -> kanit/toplu_q1.csv (262 satir)
+  -> kanit/toplu_q2_magaza.csv (20 satir)
+  -> kanit/toplu_q2_sehir.csv (10 satir)
+  akis tablosu okunamadi, akis grafigi atlanacak (AnalysisException)
