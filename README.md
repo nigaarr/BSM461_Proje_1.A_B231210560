@@ -34,6 +34,25 @@ Komutların hepsi deponun kök klasöründe (`docker-compose.yml` ile aynı yerd
 
 ## Sıfırdan çalıştırma — adım adım
 
+### 0. Temiz başlangıç (Adım 17 — sıfırdan deneme)
+
+Kapsayıcı adları sabit olduğu için (`bsm461-kafka`, `bsm461-spark`, …) aynı makinede önceden kurulmuş bir
+kit varsa önce **o klasörde** kapatın; ardından depoyu boş bir klasöre indirin:
+
+```bash
+# eski kitin/deponun klasöründe — BÜTÜN veriyi siler:
+docker compose --profile arama --profile pano --profile servis down -v
+# boş bir klasörde:
+git clone https://github.com/nigaarr/BSM461_Proje_1.A_B231210560.git
+cd BSM461_Proje_1.A_B231210560
+```
+
+Hattın ayağa kalktığını görmek için en kısa yol, aşağıdaki **1, 3, 4 (ilk iki komut), 5 ve 6**. bölümlerdir
+(yaklaşık 20–30 dk). Beklenen çıktılar: toplu dönüşüm sonunda `Depolama Tasarrufu : %84.5`
+(`kanit/cikti_toplu_donusum.txt` ile aynı); servis adımında `p99 Sorgu Gecikmesi` satırı; akış işinde
+her 30 sn'de bir `ILERLEME` satırı ve kritik stok tablosu. Betikler ölçümleri `kanit/olcumler.csv`
+dosyasına **ekler**; deneme klasöründen depoya geri gönderim (push) yapmayın.
+
 ### 1. Ortamı başlatın ve doğrulayın (Adım 2)
 
 ```bash
