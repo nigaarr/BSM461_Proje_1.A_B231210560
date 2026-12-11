@@ -62,7 +62,7 @@ def kritik_stok_isle(batch_df, batch_id):
     if batch_df.isEmpty():
         return
     sonuc = (batch_df
-        .join(F.broadcast(baslangic_stok), on="urun_id", how="inner")
+        .join(F.broadcast(baslangic_stok), on=["magaza_id", "urun_id"], how="inner")  # stok mağaza+ürün başına
         .withColumn("guncel_stok", F.col("baslangic_stok") + F.col("net_stok_degisimi"))
         .filter(F.col("guncel_stok") < 20)
         .join(F.broadcast(urunler), on="urun_id", how="left")

@@ -1,6 +1,4 @@
-import time, sys
-sys.path.insert(0, "/kit/araclar")
-from ortak import s3
+import time
 from pyspark.sql import SparkSession
 from pyspark.sql.types import StructType, StructField, StringType, IntegerType, DoubleType
 from pyspark.sql import functions as F
@@ -90,17 +88,28 @@ pq_sorgu = (pq_df
 t_pq = time.time() - t1
 print(f"Parquet Okuma + Gruplama Sorgu Suresi: {t_pq:.2f} saniye (Hizlanma: {t_json / max(t_pq, 0.01):.2f}x)")
 
-# 5. Depolama Boyutu Karsilastirmasi (S3 API)
-client = s3()
-ham_objs = client.list_objects_v2(Bucket="ham", Prefix="satis/").get("Contents", [])
-ham_mb = sum(o["Size"] for o in ham_objs if o["Key"].endswith(".jsonl")) / (1024**2)
+# 5. Depolama Boyutu ve Dosya Sayisi (Spark'in Hadoop FS API'si; boto3 Spark imajinda yok)
+def boyut_ve_sayi(yol, uzanti):
+    """Klasordeki (alt klasorler dahil) uzantisi uyan dosyalarin toplam MB'si ve sayisi."""
+    jvm = spark.sparkContext._jvm
+    p = jvm.org.apache.hadoop.fs.Path(yol)
+    fs = p.getFileSystem(spark.sparkContext._jsc.hadoopConfiguration())
+    it = fs.listFiles(p, True)
+    toplam, adet = 0, 0
+    while it.hasNext():
+        f = it.next()
+        if f.getPath().getName().endswith(uzanti):
+            toplam += f.getLen()
+            adet += 1
+    return toplam / (1024 ** 2), adet
 
-pq_objs = client.list_objects_v2(Bucket="islenmis", Prefix="satis/temiz/").get("Contents", [])
-pq_mb = sum(o["Size"] for o in pq_objs if o["Key"].endswith(".parquet")) / (1024**2)
+ham_mb, ham_dosya = boyut_ve_sayi("s3a://ham/satis/", ".jsonl")
+pq_mb, pq_dosya = boyut_ve_sayi("s3a://islenmis/satis/temiz/", ".parquet")
 
 print("\n================ ADIM 6 OZET SONUCLAR ================")
-print(f"Ham JSONL Boyutu   : {ham_mb:.2f} MB")
-print(f"Temiz Parquet Boyut: {pq_mb:.2f} MB (Tasarruf: %{(1 - pq_mb/ham_mb)*100:.1f})")
+print(f"Ham JSONL Boyutu   : {ham_mb:.2f} MB ({ham_dosya} dosya)")
+print(f"Temiz Parquet Boyut: {pq_mb:.2f} MB ({pq_dosya} dosya, ort. {pq_mb / max(pq_dosya, 1):.2f} MB/dosya)"
+      f" (Tasarruf: %{(1 - pq_mb/ham_mb)*100:.1f})")
 print(f"JSONL Sorgu Suresi : {t_json:.2f} sn")
 print(f"Parquet Sorgu Sure : {t_pq:.2f} sn ({t_json / max(t_pq, 0.01):.2f}x daha hizli)")
 print("======================================================")
