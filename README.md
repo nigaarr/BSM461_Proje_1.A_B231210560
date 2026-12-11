@@ -6,7 +6,7 @@
 | **Şube** | 1.A |
 | **Şablon** | Şablon 2 — Gerçek zamanlı satış ve stok takibi (`--sablon satis`) |
 | **Üyeler** | Javid Ahmadzade (`B231210560`) · Nigar Abdullayeva (`B231210561`) · Rafig Abdullayev (`B231210566`) |
-| **Rapor / sunum** | `rapor/` (rapor PDF ve `…_sunum.pdf`) |
+| **Rapor / sunum** | `rapor/` (rapor) · `sunum/` (sunum PDF ve PPTX) |
 
 Bir mağaza zincirinin satış, iade ve stok girişi olaylarını Kafka üzerinden gerçek zamanlı işleyen
 (kritik stok uyarısı, saatlik ciro) ve 14 günlük geçmiş veri üzerinde Spark ile toplu analiz yapan
@@ -222,7 +222,8 @@ docker compose --profile arama --profile pano --profile servis down -v  # durdur
 | `akis_sorular.py` | Adım 11 — iki akış sorusu (Kafka → Spark → Delta) |
 | `is/adim11_akis_olcum.py` | Adım 11 — geç veri ve yeniden başlatma deneylerinin sayım ölçümü |
 | `kanit/` | `ortam.png` (doğrulama), `senaryo.txt`, `spark-ui-*.png`, `explain-*.txt`, `olcumler.csv` (bütün ölçümler), `kirilma-deneyi-*` (Z11 kanıtı) ve adım çıktıları |
-| `rapor/` | Proje raporu, sunum ve ödev yönergesi |
+| `rapor/` | Proje raporu (DOCX ve PDF) |
+| `sunum/` | Sunum (`…_sunum.pdf`, `…_sunum.pptx`) |
 
 ## Kitte yapılan değişiklikler
 
