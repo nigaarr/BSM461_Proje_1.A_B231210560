@@ -64,6 +64,14 @@ docker compose exec araclar python araclar/uretici.py --grup B231210560 --sablon
 14 günlük 3.000.000 olayı `s3://ham/satis/tarih=…/` altına, boyut tablolarını (`urunler.csv`,
 `magazalar.csv`) `s3://ham/boyut/satis/` altına yazar.
 
+**Veriyi tanıma (Adım 3)** — dört kusura Kafka'daki verimizden örnek (`kanit/kusur_ornekleri.txt`);
+alanların açıklaması `kanit/veri_sozlugu.md`:
+
+```bash
+docker compose exec araclar python araclar/uretici.py --grup B231210560 --sablon satis --hiz 50 --sure 120
+docker compose exec araclar python analiz/kusur_ornekleri.py
+```
+
 ### 4. Toplu hat (Adım 6, 8, 10, 13) — sırayla çalıştırın
 
 ```bash
@@ -153,6 +161,8 @@ docker compose --profile arama --profile pano --profile servis down -v  # durdur
 | `is/adim6_7_8_olcum.py` | Z2 kodek, Z3 bölümleme/tuzlama, Z5 performans kararı ölçümleri |
 | `is/veri_kalitesi.py` | Adım 13 (Z10) — kirli veri tablosu ve grafik verisi |
 | `analiz/grafikler.py` | Adım 13 (Z10) — iki toplu soru grafiği (+ akış grafiği) ve bulgu cümleleri |
+| `analiz/kusur_ornekleri.py` | Adım 3 — dört kusura Kafka'dan örnek (çarpık anahtar, geç, tekrar, kirli) |
+| `kanit/veri_sozlugu.md` | Adım 3 — veri sözlüğü (olay ve boyut tabloları) |
 | `analiz/z10_notlar.md` | Adım 13 (Z10) — KVKK notu ve kirli veri tablosunun açıklaması |
 | `adim9_servis.py` | Adım 9 — gerçek hat çıktısını MongoDB'ye yükleme (gömülü belge modeli) ve p99 ölçümü |
 | `adim10_delta.py` | Adım 10 — Delta Lake sürümleri, zaman yolculuğu ve Ctrl+C atomiklik deneyi |
