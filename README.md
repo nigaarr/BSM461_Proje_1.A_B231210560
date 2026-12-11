@@ -128,6 +128,7 @@ docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server loca
 docker compose exec araclar python araclar/uretici.py --grup B231210560 --sablon satis --hiz 50
 # Terminal 2 — akış işi (5 dk çalışır; --sure 0 verilirse Ctrl+C'ye kadar)
 docker compose exec spark spark-submit akis_sorular.py --cikti s3 --sure 300
+# isteğe bağlı: --ilerleme kanit/akis_ilerleme.jsonl (yığın başına girdi/süre/geride kalan ofset)
 ```
 
 Akış işi iki soruyu cevaplar ve her mikro-yığını Delta tablolarına **MERGE** eder:
@@ -140,7 +141,17 @@ Akış işi iki soruyu cevaplar ve her mikro-yığını Delta tablolarına **MER
 Watermark 2 dakika; checkpoint `s3a://tablolar/checkpoint/satis/`. Geç veri deneyi için:
 `--gec-orani 0.3` (üretici) ve gerekirse `--watermark "5 minutes"` (akış işi).
 
-### 7. Durdurma
+### 7. Kırılma deneyi (Adım 14, Z11)
+
+Asıl veriye dokunmaz (ayrı Kafka konusu ve ayrı S3 kökü); kanıtlar `kanit/kirilma-deneyi-*` altına yazılır.
+Kırılma noktaları tablosu: `analiz/z11_kirilma.md`.
+
+```powershell
+.\analiz\kirilma_deneyi.ps1                 # akış çalışırken Kafka 60 sn durdurulur
+.\analiz\kirilma_deneyi.ps1 -Deney tepe     # 120 sn tepe yük (3.600 olay/sn)
+```
+
+### 8. Durdurma
 
 ```bash
 docker compose down                                                   # durdur, veri kalır
@@ -163,6 +174,7 @@ docker compose --profile arama --profile pano --profile servis down -v  # durdur
 | `analiz/grafikler.py` | Adım 13 (Z10) — iki toplu soru grafiği (+ akış grafiği) ve bulgu cümleleri |
 | `analiz/kusur_ornekleri.py` | Adım 3 — dört kusura Kafka'dan örnek (çarpık anahtar, geç, tekrar, kirli) |
 | `kanit/veri_sozlugu.md` | Adım 3 — veri sözlüğü (olay ve boyut tabloları) |
+| `analiz/kirilma_deneyi.ps1`, `analiz/z11_kirilma.md` | Adım 14 (Z11) — kırılma deneyi ve kırılma noktaları tablosu |
 | `analiz/z10_notlar.md` | Adım 13 (Z10) — KVKK notu ve kirli veri tablosunun açıklaması |
 | `adim9_servis.py` | Adım 9 — gerçek hat çıktısını MongoDB'ye yükleme (gömülü belge modeli) ve p99 ölçümü |
 | `adim10_delta.py` | Adım 10 — Delta Lake sürümleri, zaman yolculuğu ve Ctrl+C atomiklik deneyi |

@@ -1,0 +1,42 @@
+KIRILMA GÖZLEMİ — Spark sürücü belleği (1 GB) yetmedi · 2026-12-11, Rafig'in bilgisayarı
+================================================================================
+
+Ne yapıldı : is/veri_kalitesi.py (commit 8465fcd) 3.000.000 satırlık ham JSONL üzerinde çalıştırıldı.
+             O sürüm ham metni cache() ile belleğe alıyor, ardından siparis_id üzerinde
+             dropDuplicates(...).count() yapıyordu.
+Komut      : docker compose exec spark spark-submit is/veri_kalitesi.py | tee kanit/cikti_veri_kalitesi.txt
+Ayar       : spark.driver.memory 1g (spark-defaults.conf), local mod, çok çekirdek
+
+Ne görüldü (konsol çıktısından, kısaltılmış):
+
+15:54:59 ERROR Executor: Exception in task 16.0 in stage 7.0 (TID 78)
+org.apache.spark.memory.SparkOutOfMemoryError: [UNABLE_TO_ACQUIRE_MEMORY] Unable to acquire 262144 bytes of memory, got 0.
+        at org.apache.spark.memory.MemoryConsumer.allocateArray(MemoryConsumer.java:98)
+        at org.apache.spark.unsafe.map.BytesToBytesMap.allocate(BytesToBytesMap.java:865)
+        at org.apache.spark.sql.execution.UnsafeKVExternalSorter.<init>(UnsafeKVExternalSorter.java:173)
+        at org.apache.spark.sql.execution.UnsafeFixedWidthAggregationMap.destructAndCreateExternalSorter(UnsafeFixedWidthAggregationMap.java:243)
+15:54:59 ERROR Executor: Exception in task 10.0 in stage 7.0 (TID 72)
+org.apache.spark.memory.SparkOutOfMemoryError: No enough memory for aggregation
+        ... (aynı hata 1, 5, 7, 9, 11, 14, 15, 16, 18 numaralı görevlerde de)
+15:54:59 ERROR TaskSetManager: Task 7 in stage 7.0 failed 1 times; aborting job
+Traceback (most recent call last):
+  File "/kit/is/veri_kalitesi.py", line 81, in <module>
+    tekil_sayi = temiz.dropDuplicates(["siparis_id"]).count()
+py4j.protocol.Py4JJavaError: An error occurred while calling o224.count.
+: org.apache.spark.SparkException: Job aborted due to stage failure: Task 7 in stage 7.0 failed 1 times,
+  most recent failure: Lost task 7.0 in stage 7.0 (TID 69) (b95231d95245 executor driver):
+  org.apache.spark.memory.SparkOutOfMemoryError: No enough memory for aggregation
+
+Neye bakınca görüldü: iş sonuç vermeden çöktü; konsolda SparkOutOfMemoryError ve Python Traceback.
+  Aynı anda en az 10 görev (stage 7) bellek istedi: 1 GB yürütme belleği çekirdekler arasında
+  bölününce her göreve düşen pay, tekilleştirmenin karma tablosuna yetmedi; cache() edilen ham
+  metin de belleğin bir kısmını tutuyordu.
+
+Ne yapıldı (düzeltme, commit 7d1ec2f ve 3842028):
+  - cache() kaldırıldı (ham metin bellekte tutulmuyor)
+  - tekil sayım siparis_id metni yerine 64 bit özet (xxhash64) üzerinde
+  - komuta --driver-memory 2g eklendi
+
+Gerçek bir sistemde: sürücüye değil kümedeki yürütücülere (executor) iş dağıtılır, yürütücü belleği
+  veri hacmine göre boyutlandırılır, spark.sql.shuffle.partitions / AQE ile görev başına düşen veri
+  küçültülür; bellek hatası için izleme (Spark UI "Failed Tasks", GC süresi) ve uyarı kurulur.

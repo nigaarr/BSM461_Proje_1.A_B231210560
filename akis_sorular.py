@@ -15,6 +15,9 @@ Teslim garantisi (tam bir kez) üç parçadan oluşur:
   3. Üreticinin bilerek iki kez gönderdiği olaylar watermark destekli dropDuplicates ile elenir.
 """
 import argparse
+import json
+import sys
+import time
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql.types import StructType, StructField, StringType, IntegerType, DoubleType
@@ -26,12 +29,17 @@ ap.add_argument("--cikti", default="s3", choices=["konsol", "s3"],
 ap.add_argument("--sure", type=int, default=0,
                 help="saniye cinsinden çalışma süresi; 0 = durdurulana kadar (Ctrl+C)")
 ap.add_argument("--watermark", default="2 minutes", help="watermark süresi (geç veri deneyi için)")
+ap.add_argument("--konu", default="satislar", help="Kafka konusu (kırılma deneyi ayrı konu kullanır)")
+ap.add_argument("--kok", default="s3a://tablolar",
+                help="çıktı tabloları ve checkpoint kökü (kırılma deneyi asıl tabloları bozmasın diye)")
+ap.add_argument("--ilerleme", default=None,
+                help="her mikro-yığının ilerleme özetini (girdi, hız, gecikme, geride kalan ofset) JSONL olarak ekle")
 a = ap.parse_args()
 
 KRITIK_ESIK = 20
-CHECKPOINT = "s3a://tablolar/checkpoint/satis"
-TABLO_Q1 = "s3a://tablolar/satis/akis_kritik_stok"
-TABLO_Q2 = "s3a://tablolar/satis/akis_saatlik_ciro"
+CHECKPOINT = f"{a.kok}/checkpoint/satis"
+TABLO_Q1 = f"{a.kok}/satis/akis_kritik_stok"
+TABLO_Q2 = f"{a.kok}/satis/akis_saatlik_ciro"
 
 spark = SparkSession.builder.appName("BSM461_Akis_Sorulari").getOrCreate()
 spark.sparkContext.setLogLevel("ERROR")
@@ -53,7 +61,7 @@ magazalar = spark.read.option("header", True).option("inferSchema", True).csv("s
 # İlk çalıştırmada konunun başından okur; yeniden başlatmada checkpoint'teki ofset bu ayarı geçersiz kılar.
 ham_akis = (spark.readStream.format("kafka")
     .option("kafka.bootstrap.servers", "kafka:29092")
-    .option("subscribe", "satislar")
+    .option("subscribe", a.konu)
     .option("startingOffsets", "earliest")
     .load())
 
@@ -155,12 +163,45 @@ q2 = (saatlik_ciro.writeStream.outputMode("update")
       .trigger(processingTime="30 seconds")
       .start())
 
-print(f"Akış sorguları başladı (watermark={a.watermark}, çıktı={a.cikti}, "
-      f"süre={'sınırsız' if a.sure == 0 else str(a.sure) + ' sn'}).")
-if a.sure > 0:
-    q1.awaitTermination(a.sure)
-    q1.stop()
-    q2.stop()
-else:
-    spark.streams.awaitAnyTermination()
+print(f"Akış sorguları başladı (konu={a.konu}, watermark={a.watermark}, çıktı={a.cikti}, "
+      f"süre={'sınırsız' if a.sure == 0 else str(a.sure) + ' sn'}).", flush=True)
+
+
+def ilerleme_yaz(q, ad, son):
+    """Yeni bir mikro-yığın bittiyse özetini yazar (Z11 kırılma deneyinin kanıtı)."""
+    p = q.lastProgress
+    if not p or p["batchId"] == son.get(ad):
+        return
+    son[ad] = p["batchId"]
+    m = (p["sources"][0].get("metrics") or {}) if p.get("sources") else {}
+    kayit = {"saat": time.strftime("%H:%M:%S"), "sorgu": ad, "yigin": p["batchId"],
+             "girdi_satir": p.get("numInputRows"),
+             "girdi_hiz": round(p.get("inputRowsPerSecond") or 0, 1),
+             "islem_hiz": round(p.get("processedRowsPerSecond") or 0, 1),
+             "sure_ms": (p.get("durationMs") or {}).get("triggerExecution"),
+             "geride_kalan_max": m.get("maxOffsetsBehindLatest"),
+             "watermark": (p.get("eventTime") or {}).get("watermark")}
+    print("ILERLEME " + json.dumps(kayit, ensure_ascii=False), flush=True)
+    if a.ilerleme:
+        with open(a.ilerleme, "a", encoding="utf-8") as f:
+            f.write(json.dumps(kayit, ensure_ascii=False) + "\n")
+
+
+baslangic, son, hata = time.time(), {}, False
+try:
+    while q1.isActive and q2.isActive:
+        if a.sure and time.time() - baslangic >= a.sure:
+            break
+        time.sleep(5)
+        ilerleme_yaz(q1, "q1", son)
+        ilerleme_yaz(q2, "q2", son)
+except KeyboardInterrupt:
+    pass
+finally:
+    for ad, q in (("q1", q1), ("q2", q2)):
+        if q.exception() is not None:
+            hata = True
+            print(f"HATA {ad} ({time.strftime('%H:%M:%S')}): {q.exception()}", flush=True)
+        q.stop()
 spark.stop()
+sys.exit(1 if hata else 0)
