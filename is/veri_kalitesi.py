@@ -14,6 +14,7 @@ Sonra      : python analiz/grafikler.py
 import csv
 import os
 
+from pyspark import StorageLevel
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql.types import DoubleType, IntegerType, StringType, StructField, StructType
@@ -51,44 +52,49 @@ kusurlu = None
 for b in bayraklar.values():
     kusurlu = b if kusurlu is None else (kusurlu | b)
 
-isaretli = ham.select("satir", *[b.alias(k) for k, b in bayraklar.items()], kusurlu.alias("kusurlu"))
-isaretli.cache()
-
-ozet = isaretli.agg(
-    F.count("*").alias("toplam"),
-    F.sum(F.col("kusurlu").cast("int")).alias("kusurlu"),
-    *[F.sum(F.col(k).cast("int")).alias(k) for k in bayraklar],
-).first()
-toplam, kusurlu_sayi = ozet["toplam"], ozet["kusurlu"]
-
-# Tekrar: temiz satırlar içinde aynı siparis_id'nin fazladan kopyaları (toplu_donusum.py ile aynı kural)
+# Bellek notu: Spark sürücüsüne 1 GB ayrılmış (spark-defaults.conf). Ham metni cache()'lemek
+# tekilleştirmeye bellek bırakmıyordu (SparkOutOfMemoryError). Bu yüzden ham metin önbelleğe
+# alınmaz; yalnızca dar sütunlar (bayraklar + 3 alan) DISK_ONLY olarak bir kez saklanır.
 sema = StructType([
     StructField("olay_zamani", StringType()), StructField("siparis_id", StringType()),
     StructField("magaza_id", IntegerType()), StructField("urun_id", IntegerType()),
     StructField("adet", IntegerType()), StructField("birim_fiyat", DoubleType()),
     StructField("tur", StringType()),
 ])
-olaylar = isaretli.select(F.from_json("satir", sema).alias("o"), "kusurlu").select("o.*", "kusurlu")
+o = F.from_json("satir", sema)
 gecerli = F.coalesce(
-    F.col("olay_zamani").isNotNull() & F.col("siparis_id").isNotNull() &
-    F.col("magaza_id").isNotNull() & F.col("urun_id").isNotNull() &
-    F.col("adet").isNotNull() & (F.col("adet") > 0) &
-    F.col("birim_fiyat").isNotNull() & (F.col("birim_fiyat") > 0) &
-    F.col("tur").isin("satis", "iade", "stok_girisi"),
+    o["olay_zamani"].isNotNull() & o["siparis_id"].isNotNull() &
+    o["magaza_id"].isNotNull() & o["urun_id"].isNotNull() &
+    o["adet"].isNotNull() & (o["adet"] > 0) &
+    o["birim_fiyat"].isNotNull() & (o["birim_fiyat"] > 0) &
+    o["tur"].isin("satis", "iade", "stok_girisi"),
     F.lit(False))
-temiz = olaylar.filter(gecerli)
-temiz_sayi = temiz.count()
-tekil_sayi = temiz.dropDuplicates(["siparis_id"]).count()
+dar = ham.select(*[b.alias(k) for k, b in bayraklar.items()], kusurlu.alias("kusurlu"),
+                 gecerli.alias("gecerli"), o["siparis_id"].alias("siparis_id"),
+                 o["urun_id"].alias("urun_id"), o["birim_fiyat"].alias("birim_fiyat"))
+dar.persist(StorageLevel.DISK_ONLY)
+
+ozet = dar.agg(
+    F.count("*").alias("toplam"),
+    F.sum(F.col("kusurlu").cast("int")).alias("kusurlu"),
+    F.sum(F.col("gecerli").cast("int")).alias("temiz"),
+    *[F.sum(F.col(k).cast("int")).alias(k) for k in bayraklar],
+).first()
+toplam, kusurlu_sayi, temiz_sayi = ozet["toplam"], ozet["kusurlu"], ozet["temiz"]
+karantina_sayi = toplam - temiz_sayi
+
+# Tekrar: temiz satırlar içinde aynı siparis_id'nin fazladan kopyaları (toplu_donusum.py ile aynı kural)
+temiz = dar.filter("gecerli")
+tekil_sayi = temiz.select("siparis_id").distinct().count()
 tekrar_sayi = temiz_sayi - tekil_sayi
-karantina_sayi = olaylar.filter(~gecerli).count()
-kirli_tekrar = (isaretli.filter("kusurlu").count()
-                - isaretli.filter("kusurlu").select("satir").distinct().count())
+# Kusurlu satırlar az (~%0,2): içlerindeki birebir kopyalar ham metinden sayılır
+kirli_metin = ham.filter(kusurlu).select("satir")
+kirli_tekrar = kirli_metin.count() - kirli_metin.distinct().count()
 
 # Düzeltilebilirlik: üreticide her ürünün fiyatı sabit mi? Öyleyse boş birim_fiyat ürünün fiyatından doldurulabilir.
 fiyat_cesit = (temiz.groupBy("urun_id").agg(F.countDistinct("birim_fiyat").alias("n"))
                .agg(F.max("n")).first()[0])
 fiyat_kurtarilir = ozet["eksik_birim_fiyat"] + ozet["bos_birim_fiyat"] if fiyat_cesit == 1 else 0
-
 
 def yuzde(n):
     return round(100.0 * n / toplam, 4) if toplam else 0.0
@@ -122,7 +128,7 @@ print(f"Temiz tekil kayit       : {tekil_sayi:,}")
 print(f"Toplam kontrol          : {karantina_sayi:,} + {tekrar_sayi:,} + {tekil_sayi:,} = "
       f"{karantina_sayi + tekrar_sayi + tekil_sayi:,} (ham {toplam:,})")
 csv_yaz("kirli_veri.csv", ["kusur", "alan", "kayit_sayisi", "oran_yuzde", "islem"], satirlar)
-isaretli.unpersist()
+dar.unpersist()
 
 # ───────────────────────────── 2. Grafik verisi: toplu soru sonuçları
 print("\n=========== GRAFIK VERISI ===========")
