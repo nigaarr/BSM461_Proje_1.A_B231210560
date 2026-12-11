@@ -1,0 +1,22 @@
+--- 1. HAM JSONL OKUMA VE SORGU HIZI OLCUMU ---
+JSONL Okuma + Gruplama Sorgu Suresi: 5.74 saniye
+
+--- 2. VERI TEMIZLEME, TEKILLESTIRME VE BOYUT JOIN ---
+Toplam Ham Kayit : 3,000,000
+Kirli Kayit      : 5,997 (Karantinaya ayrildi)
+Tekrar Kayit     : 5,987 (Elendi)
+Temiz Tekil Kayit: 2,988,016
+
+--- 3. PARQUET FORMATINDA S3'E YAZIM ---
+Parquet Yazim Suresi: 30.03 saniye
+
+--- 4. PARQUET SORGU HIZI OLCUMU ---
+Parquet Okuma + Gruplama Sorgu Suresi: 1.16 saniye (Hizlanma: 4.96x)
+
+================ ADIM 6 OZET SONUCLAR ================
+Ham JSONL Boyutu   : 440.85 MB (14 dosya)
+Temiz Parquet Boyut: 70.60 MB (112 dosya, ort. 0.63 MB/dosya)
+Depolama Tasarrufu : %84.0
+JSONL Sorgu Suresi : 5.74 sn
+Parquet Sorgu Sure : 1.16 sn (4.96x daha hizli)
+======================================================
