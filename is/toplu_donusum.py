@@ -1,6 +1,4 @@
-import time, sys
-sys.path.insert(0, "/kit/araclar")
-from ortak import s3
+import time
 from pyspark.sql import SparkSession
 from pyspark.sql.types import StructType, StructField, StringType, IntegerType, DoubleType
 from pyspark.sql import functions as F
@@ -24,7 +22,6 @@ sema = StructType([
 print("--- 1. HAM JSONL OKUMA VE SORGU HIZI OLCUMU ---")
 t0 = time.time()
 ham_df = spark.read.schema(sema).json("s3a://ham/satis/*/*.jsonl")
-# JSONL uzerinde analitik sorgu (kategori/urun bazli net ciro ve adet)
 json_sorgu = (ham_df
     .filter(F.col("tur").isin("satis", "iade") & F.col("birim_fiyat").isNotNull())
     .groupBy("magaza_id", "tur")
@@ -90,17 +87,32 @@ pq_sorgu = (pq_df
 t_pq = time.time() - t1
 print(f"Parquet Okuma + Gruplama Sorgu Suresi: {t_pq:.2f} saniye (Hizlanma: {t_json / max(t_pq, 0.01):.2f}x)")
 
-# 5. Depolama Boyutu Karsilastirmasi (S3 API)
-client = s3()
-ham_objs = client.list_objects_v2(Bucket="ham", Prefix="satis/").get("Contents", [])
-ham_mb = sum(o["Size"] for o in ham_objs if o["Key"].endswith(".jsonl")) / (1024**2)
+# 5. Depolama Boyutu ve Dosya Sayisi Karsilastirmasi (Spark Hadoop FileSystem API - boto3 gerektirmez)
+def s3_boyut_ve_sayi(s3_yol, uzanti):
+    jvm = spark._jvm
+    conf = spark._jsc.hadoopConfiguration()
+    uri = jvm.java.net.URI(s3_yol)
+    fs = jvm.org.apache.hadoop.fs.FileSystem.get(uri, conf)
+    path = jvm.org.apache.hadoop.fs.Path(s3_yol)
+    toplam_bayt = 0
+    dosya_sayisi = 0
+    it = fs.listFiles(path, True)
+    while it.hasNext():
+        dosya = it.next()
+        isim = dosya.getPath().getName()
+        if dosya.isFile() and isim.endswith(uzanti):
+            toplam_bayt += dosya.getLen()
+            dosya_sayisi += 1
+    return toplam_bayt / (1024**2), dosya_sayisi
 
-pq_objs = client.list_objects_v2(Bucket="islenmis", Prefix="satis/temiz/").get("Contents", [])
-pq_mb = sum(o["Size"] for o in pq_objs if o["Key"].endswith(".parquet")) / (1024**2)
+ham_mb, ham_dosya = s3_boyut_ve_sayi("s3a://ham/satis", ".jsonl")
+pq_mb, pq_dosya = s3_boyut_ve_sayi("s3a://islenmis/satis/temiz", ".parquet")
+ort_pq_mb = pq_mb / pq_dosya if pq_dosya > 0 else 0
 
 print("\n================ ADIM 6 OZET SONUCLAR ================")
-print(f"Ham JSONL Boyutu   : {ham_mb:.2f} MB")
-print(f"Temiz Parquet Boyut: {pq_mb:.2f} MB (Tasarruf: %{(1 - pq_mb/ham_mb)*100:.1f})")
+print(f"Ham JSONL Boyutu   : {ham_mb:.2f} MB ({ham_dosya} dosya)")
+print(f"Temiz Parquet Boyut: {pq_mb:.2f} MB ({pq_dosya} dosya, ort. {ort_pq_mb:.2f} MB/dosya)")
+print(f"Depolama Tasarrufu : %{(1 - pq_mb/ham_mb)*100:.1f}")
 print(f"JSONL Sorgu Suresi : {t_json:.2f} sn")
 print(f"Parquet Sorgu Sure : {t_pq:.2f} sn ({t_json / max(t_pq, 0.01):.2f}x daha hizli)")
 print("======================================================")
