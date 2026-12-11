@@ -173,6 +173,7 @@ docker compose --profile arama --profile pano --profile servis down -v  # durdur
 | `is/veri_kalitesi.py` | Adım 13 (Z10) — kirli veri tablosu ve grafik verisi |
 | `analiz/grafikler.py` | Adım 13 (Z10) — iki toplu soru grafiği (+ akış grafiği) ve bulgu cümleleri |
 | `analiz/kusur_ornekleri.py` | Adım 3 — dört kusura Kafka'dan örnek (çarpık anahtar, geç, tekrar, kirli) |
+| `kanit/mimari.md` | Adım 5/15 (Z0) — omurga şeması, bileşen sürümleri, garanti tablosu, kit sadeleştirmeleri |
 | `kanit/veri_sozlugu.md` | Adım 3 — veri sözlüğü (olay ve boyut tabloları) |
 | `analiz/kirilma_deneyi.ps1`, `analiz/z11_kirilma.md` | Adım 14 (Z11) — kırılma deneyi ve kırılma noktaları tablosu |
 | `analiz/z10_notlar.md` | Adım 13 (Z10) — KVKK notu ve kirli veri tablosunun açıklaması |
