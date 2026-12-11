@@ -166,7 +166,7 @@ docker compose exec spark spark-submit is/adim11_akis_olcum.py --konu satislar -
 ### 7. Kırılma deneyi (Adım 14, Z11)
 
 Asıl veriye dokunmaz (ayrı Kafka konusu ve ayrı S3 kökü); kanıtlar `kanit/kirilma-deneyi-*` altına yazılır.
-Kırılma noktaları tablosu: `analiz/z11_kirilma.md`.
+Kırılma noktaları tablosu: raporun 11. bölümü (Tablo 11.1).
 
 ```powershell
 .\analiz\kirilma_deneyi.ps1                 # akış çalışırken Kafka 60 sn durdurulur
@@ -195,10 +195,9 @@ docker compose --profile arama --profile pano --profile servis down -v  # durdur
 | `is/veri_kalitesi.py` | Adım 13 (Z10) — kirli veri tablosu ve grafik verisi |
 | `analiz/grafikler.py` | Adım 13 (Z10) — iki toplu soru grafiği (+ akış grafiği) ve bulgu cümleleri |
 | `analiz/kusur_ornekleri.py` | Adım 3 — dört kusura Kafka'dan örnek (çarpık anahtar, geç, tekrar, kirli) |
-| `kanit/mimari.md` | Adım 5/15 (Z0) — omurga şeması, bileşen sürümleri, garanti tablosu, kit sadeleştirmeleri |
+| `kanit/mimari.md`, `analiz/mimari_sema.py` | Adım 5/15 (Z0) — omurga şeması, bileşen sürümleri, garanti tablosu, kit sadeleştirmeleri |
 | `kanit/veri_sozlugu.md` | Adım 3 — veri sözlüğü (olay ve boyut tabloları) |
-| `analiz/kirilma_deneyi.ps1`, `analiz/z11_kirilma.md` | Adım 14 (Z11) — kırılma deneyi ve kırılma noktaları tablosu |
-| `analiz/z10_notlar.md` | Adım 13 (Z10) — KVKK notu ve kirli veri tablosunun açıklaması |
+| `analiz/kirilma_deneyi.ps1` | Adım 14 (Z11) — kırılma deneyi (Kafka kesintisi, tepe yük) |
 | `adim9_servis.py` | Adım 9 — gerçek hat çıktısını MongoDB'ye yükleme (gömülü belge modeli) ve p99 ölçümü |
 | `adim10_delta.py` | Adım 10 — Delta Lake sürümleri, zaman yolculuğu ve Ctrl+C atomiklik deneyi |
 | `akis_sorular.py` | Adım 11 — iki akış sorusu (Kafka → Spark → Delta) |

@@ -8,7 +8,7 @@ Sürümler `docker-compose.yml`, `spark-defaults.conf` ve `araclar/Dockerfile` d
 
 ```
 [Olay kaynağı]─────────▶[Toplama]──────────▶[Günlük/Kuyruk]─────────▶[Akış işleme]──────────────▶[Servis deposu]──▶[Sunum]
- araclar/uretici.py      confluent-kafka     Apache Kafka 4.0.0       Spark 3.5.3 Structured       Delta Lake 3.2.1    Kibana 8.15.3
+ araclar/uretici.py      confluent-kafka     Apache Kafka 4.0.0       Spark 3.5.3 Structured       Delta Lake 3.2.1    Python 3.12
  --sablon satis          2.6.1 üretici       KRaft, konu `satislar`   Streaming (akis_sorular.py)  (s3://tablolar/     (pano) ·
  --grup B231210560       acks=all,           anahtar urun_id          5 dk / 1 sa pencere,         satis/akis_*)      matplotlib
  (Python 3.12)           idempotent          (kitte sabit)            watermark 2 dk, tekilleştirme   → MongoDB 7.0    grafikleri
@@ -33,7 +33,7 @@ Sürümler `docker-compose.yml`, `spark-defaults.conf` ve `araclar/Dockerfile` d
 | Toplu işleme | Apache Spark 3.5.3 (local, sürücü 1 GB, `shuffle.partitions=8`) | Temizleme/karantina, tekilleştirme, broadcast join, Parquet; iki toplu soru |
 | Tablo biçimi | Delta Lake 3.2.1 | Akış çıktıları (MERGE), Z7 sürüm/zaman yolculuğu deneyi |
 | Servis deposu | MongoDB 7.0 (pymongo 4.10.1) | `adim9_servis.py`: kritik stok uyarıları + mağaza verimliliği, idempotent upsert |
-| Sunum | Kibana 8.15.3 / Elasticsearch 8.15.3 · matplotlib | Pano (`kanit/pano.png`), toplu soru grafikleri (`analiz/grafikler.py`) |
+| Sunum | Python 3.12 · matplotlib (pano) | Toplu soru grafikleri (`analiz/grafikler.py` → `kanit/grafik_*.png`); Kibana hat verisi Elasticsearch'e yazılmadığı için pano olarak kullanılmadı |
 
 ## Garanti tablosu
 

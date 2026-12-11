@@ -44,13 +44,13 @@ ust = [
     ("Olay kaynağı", ["araclar/uretici.py", "Python 3.12", "şablon: satis", "grup B231210560",
                       "900 olay/sn", "(tepe 3.600)"], "#F3E8F7"),
     ("Toplama", ["confluent-kafka", "2.6.1 üreticisi", "acks=all", "idempotent"], "#E6F4F7"),
-    ("Günlük / Kuyruk", ["Apache Kafka", "4.0.0 (KRaft)", "konu: satislar", "3 bölüm", "anahtar: urun_id"],
+    ("Günlük / Kuyruk", ["Apache Kafka", "4.0.0 (KRaft)", "konu: satislar", "4 bölüm", "anahtar: urun_id"],
      "#E6F4F7"),
     ("Akış işleme", ["Spark 3.5.3", "Structured", "Streaming", "5 dk / 1 sa pencere", "watermark 2 dk"],
      "#FDF0E1"),
     ("Servis deposu", ["Delta Lake 3.2.1", "(s3://tablolar)", "→ MongoDB 7.0", "(idempotent", "upsert)"],
      "#E8F5E9"),
-    ("Sunum", ["Kibana 8.15.3", "Elasticsearch", "8.15.3", "matplotlib", "grafikleri"], "#E8F5E9"),
+    ("Sunum (pano)", ["Python 3.12", "matplotlib", "grafikleri", "(analiz/", "grafikler.py)"], "#E8F5E9"),
 ]
 for x, (b, s, r) in zip(xs, ust):
     kutu(x, UST_Y, W, UST_H, b, s, r)

@@ -42,4 +42,4 @@ Kafka mesaj anahtarı: `urun_id` (kitte sabit, `araclar/ortak.py` → `SABLONLAR
 
 ## KVKK
 
-Kişiyi tanımlayan alan yok (müşteri, IP, kart, konum tutulmuyor). Ayrıntı: `analiz/z10_notlar.md`.
+Kişiyi tanımlayan alan yok (müşteri, IP, kart, konum tutulmuyor). Ayrıntı: raporun 10.1 bölümü (KVKK notu).
