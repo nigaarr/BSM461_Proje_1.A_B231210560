@@ -2,3 +2,27 @@
 Ortalama Sorgu Gecikmesi (ms),0.42
 p99 Sorgu Gecikmesi (ms),1.33
 p99 Sorgu Gecikmesi Hedefi (ms),<=2000
+Z2_Kodek,snappy_boyut_mb,1,68.6,MB
+Z2_Kodek,snappy_okuma_sn,3,1.05,saniye
+Z2_Kodek,zstd_boyut_mb,1,48.14,MB
+Z2_Kodek,zstd_okuma_sn,3,0.47,saniye
+Z2_Kodek,gzip_boyut_mb,1,46.75,MB
+Z2_Kodek,gzip_okuma_sn,3,0.44,saniye
+Z3_Bolumleme,urun_id_en_dolu_ort_orani,1,2.83,kat
+Z3_Bolumleme,magaza_id_en_dolu_ort_orani,1,2.0,kat
+Z3_Bolumleme,tarih_en_dolu_ort_orani,1,2.2,kat
+Z3_Bolumleme,urun_id_tuzlama_sonrasi_oran,1,1.36,kat
+Z5_Toplu,once_200part_sortmerge_ort_sn,3,1.65,saniye
+Z5_Toplu,sonra_8part_broadcast_ort_sn,3,0.27,saniye
+Z2_Kodek,snappy_boyut_mb,1,68.6,MB
+Z2_Kodek,snappy_okuma_sn,3,0.86,saniye
+Z2_Kodek,zstd_boyut_mb,1,48.14,MB
+Z2_Kodek,zstd_okuma_sn,3,0.43,saniye
+Z2_Kodek,gzip_boyut_mb,1,46.75,MB
+Z2_Kodek,gzip_okuma_sn,3,0.39,saniye
+Z3_Bolumleme,urun_id_en_dolu_ort_orani,1,2.83,kat
+Z3_Bolumleme,magaza_id_en_dolu_ort_orani,1,2.0,kat
+Z3_Bolumleme,tarih_en_dolu_ort_orani,1,2.2,kat
+Z3_Bolumleme,urun_id_tuzlama_sonrasi_oran,1,1.36,kat
+Z5_Toplu,once_200part_sortmerge_ort_sn,3,1.81,saniye
+Z5_Toplu,sonra_8part_broadcast_ort_sn,3,0.34,saniye
