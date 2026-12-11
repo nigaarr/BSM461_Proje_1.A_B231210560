@@ -77,6 +77,10 @@ docker compose exec spark spark-submit is/adim8_analiz.py
 docker compose exec spark spark-submit is/adim6_7_8_olcum.py
 # Delta Lake: iki sürüm, DESCRIBE HISTORY, versionAsOf ile zaman yolculuğu
 docker compose exec spark spark-submit adim10_delta.py
+# Delta atomiklik deneyi (Z7): v0 yaz → büyük üstüne yazmayı Ctrl+C ile kes → tablo v0'da mı?
+docker compose exec spark spark-submit adim10_delta.py --mod hazirla
+docker compose exec spark spark-submit adim10_delta.py --mod kesinti   # ilerlemeyi görünce Ctrl+C
+docker compose exec spark spark-submit adim10_delta.py --mod kontrol
 ```
 
 İş çalışırken Spark UI: <http://localhost:4040>
@@ -93,6 +97,9 @@ python analiz/grafikler.py      # → kanit/grafik_*.png, kanit/grafik_bulgulari
 ```
 
 ### 5. Servis deposu (Adım 9)
+
+Toplu Q2 sonucunu ve (akış hattı S3'e yazdıysa) kritik stok uyarılarını MongoDB'ye yükler,
+100 tekrarlı sorguyla ortalama ve p99 gecikmeyi ölçer. Akış grafiği/kritik stok için önce 6. adımı çalıştırın.
 
 ```bash
 docker compose --profile servis up -d
@@ -147,8 +154,8 @@ docker compose --profile arama --profile pano --profile servis down -v  # durdur
 | `is/veri_kalitesi.py` | Adım 13 (Z10) — kirli veri tablosu ve grafik verisi |
 | `analiz/grafikler.py` | Adım 13 (Z10) — iki toplu soru grafiği (+ akış grafiği) ve bulgu cümleleri |
 | `analiz/z10_notlar.md` | Adım 13 (Z10) — KVKK notu ve kirli veri tablosunun açıklaması |
-| `adim9_servis.py` | Adım 9 — MongoDB veri modeli ve p99 ölçümü |
-| `adim10_delta.py` | Adım 10 — Delta Lake sürümleri ve zaman yolculuğu |
+| `adim9_servis.py` | Adım 9 — gerçek hat çıktısını MongoDB'ye yükleme (gömülü belge modeli) ve p99 ölçümü |
+| `adim10_delta.py` | Adım 10 — Delta Lake sürümleri, zaman yolculuğu ve Ctrl+C atomiklik deneyi |
 | `akis_sorular.py` | Adım 11 — iki akış sorusu (Kafka → Spark → Delta) |
 | `akis_q1.py` | Adım 11 — yalnızca 1. akış sorusunun ilk denemesi (geliştirme sürümü) |
 | `kanit/` | Ekran görüntüleri, senaryo kartı, ölçümler (`olcumler.csv`) |
@@ -156,7 +163,8 @@ docker compose --profile arama --profile pano --profile servis down -v  # durdur
 
 ## Kitte yapılan değişiklikler
 
-`araclar/` klasörü ve `is/` içindeki kit iskeletleri değiştirilmedi. `docker-compose.yml` dosyasında tek bir değişiklik var:
+`araclar/` klasörü değiştirilmedi. `is/akis_iskelet.py` satış şablonu için uyarlandı (iki akış
+sorusu, Parquet'e ekleme); projenin asıl akış işi kök klasördeki `akis_sorular.py`'dir. `docker-compose.yml` dosyasında tek bir değişiklik var:
 S3 (SeaweedFS) sağlık denetimi `localhost:9333/cluster/status` yerine önce `127.0.0.1:8333/status`
 adresini deniyor, o başarısız olursa kitin orijinal adresine düşüyor. Projeye ait kod kök klasördeki
 betiklerde, `is/` altındaki toplu işlerde ve `analiz/` klasöründedir.

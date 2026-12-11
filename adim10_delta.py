@@ -3,8 +3,10 @@ from pyspark.sql import SparkSession
 from delta.tables import DeltaTable
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--mod", default="surum", choices=["surum", "kesinti"],
-                help="surum: v0/v1 ve time travel · kesinti: buyuk veride Ctrl+C atomik yazma deneyi")
+ap.add_argument("--mod", default="surum", choices=["surum", "hazirla", "kesinti", "kontrol"],
+                help="surum: v0/v1 ve time travel | Ctrl+C atomiklik deneyi (Z7), sirayla: "
+                     "hazirla (temiz veriden v0) -> kesinti (buyuk ustune yazma; Ctrl+C ile kesin) "
+                     "-> kontrol (satir sayisi + DESCRIBE HISTORY)")
 args = ap.parse_args()
 
 spark = (SparkSession.builder
@@ -41,7 +43,23 @@ if args.mod == "surum":
     print("Guncel Surum (Tum Veriler):")
     spark.read.format("delta").load(delta_tablo_yolu).show()
 
-elif args.mod == "kesinti":
+else:
+    # Z7 deneyi: büyük bir üstüne yazma (overwrite) yarıda kesilirse okuyucu ne görür?
+    # Delta'da sürüm, _delta_log'a commit dosyası yazılınca oluşur; kesilen yazma commit edemez,
+    # yarım Parquet dosyaları günlükte olmadığı için okunmaz -> tablo son sağlam sürümde kalır.
     buyuk_yol = "s3a://tablolar/satis_atomik_deney"
-    df = spark.read.format("delta").load(buyuk_yol)
-    print("SATIR SAYISI:", df.count())
+    if args.mod == "hazirla":
+        temiz = spark.read.parquet("s3a://islenmis/satis/temiz")
+        temiz.write.format("delta").mode("overwrite").save(buyuk_yol)
+        print("v0 yazildi. SATIR SAYISI:", spark.read.format("delta").load(buyuk_yol).count())
+    elif args.mod == "kesinti":
+        temiz = spark.read.parquet("s3a://islenmis/satis/temiz")
+        buyuk = temiz.unionByName(temiz).unionByName(temiz)     # 3 kat: yazma yeterince uzun sürsün
+        print("Uste yazma basladi (3 kat veri). Ilerlemeyi gorunce Ctrl+C ile KESIN.", flush=True)
+        buyuk.write.format("delta").mode("overwrite").save(buyuk_yol)
+        print("Yazma kesilmeden bitti; deneyi tekrarlayin ve daha erken kesin.")
+    else:  # kontrol
+        df = spark.read.format("delta").load(buyuk_yol)
+        print("SATIR SAYISI:", df.count())
+        DeltaTable.forPath(spark, buyuk_yol).history() \
+            .select("version", "timestamp", "operation", "operationMetrics.numOutputRows").show(truncate=False)
