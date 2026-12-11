@@ -90,7 +90,7 @@ docker compose exec spark spark-submit adim10_delta.py --mod kontrol
 ```bash
 # Kusurları alan alan sayar (eksik alan / boş değer / tekrar) → kanit/kirli_veri.csv
 # ve grafik verisini dışa aktarır → kanit/toplu_q1.csv, toplu_q2_*.csv, (varsa) akis_olay_sayisi.csv
-docker compose exec spark spark-submit is/veri_kalitesi.py
+docker compose exec spark spark-submit --driver-memory 2g is/veri_kalitesi.py
 # Grafikler ve bulgu cümleleri (bilgisayarınızda; Python 3.10+)
 python -m pip install matplotlib
 python analiz/grafikler.py      # → kanit/grafik_*.png, kanit/grafik_bulgulari.txt

@@ -4,7 +4,7 @@ Ham satış verisindeki kusurları alan alan sayar (eksik alan / boş değer / t
 toplu_donusum.py'nin karantinasıyla çapraz doğrular ve grafikler için toplu soru
 sonuçlarını kanit/ altına küçük CSV'ler olarak yazar.
 
-Çalıştırma : docker compose exec spark spark-submit is/veri_kalitesi.py
+Çalıştırma : docker compose exec spark spark-submit --driver-memory 2g is/veri_kalitesi.py
 Ön koşul   : is/toplu_donusum.py ve is/toplu_sorular.py çalışmış olmalı
              (akış grafiği için isteğe bağlı: akis_sorular.py --cikti s3)
 Çıktılar   : kanit/kirli_veri.csv, kanit/toplu_q1.csv, kanit/toplu_q2_magaza.csv,
@@ -14,7 +14,6 @@ Sonra      : python analiz/grafikler.py
 import csv
 import os
 
-from pyspark import StorageLevel
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql.types import DoubleType, IntegerType, StringType, StructField, StructType
@@ -52,9 +51,10 @@ kusurlu = None
 for b in bayraklar.values():
     kusurlu = b if kusurlu is None else (kusurlu | b)
 
-# Bellek notu: Spark sürücüsüne 1 GB ayrılmış (spark-defaults.conf). Ham metni cache()'lemek
-# tekilleştirmeye bellek bırakmıyordu (SparkOutOfMemoryError). Bu yüzden ham metin önbelleğe
-# alınmaz; yalnızca dar sütunlar (bayraklar + 3 alan) DISK_ONLY olarak bir kez saklanır.
+# Bellek notu: Spark sürücüsüne 1 GB ayrılmış (spark-defaults.conf) ve çok çekirdekli makinede
+# bu bellek eşzamanlı görevler arasında bölünüyor. 3 milyon siparis_id metnini tekilleştirmek
+# SparkOutOfMemoryError veriyordu. Bu yüzden: hiçbir şey önbelleğe alınmaz, tekil sayım metin yerine
+# 64 bit özet (xxhash64) üzerinde yapılır (3 milyon anahtarda çakışma olasılığı ~1e-7).
 sema = StructType([
     StructField("olay_zamani", StringType()), StructField("siparis_id", StringType()),
     StructField("magaza_id", IntegerType()), StructField("urun_id", IntegerType()),
@@ -72,7 +72,6 @@ gecerli = F.coalesce(
 dar = ham.select(*[b.alias(k) for k, b in bayraklar.items()], kusurlu.alias("kusurlu"),
                  gecerli.alias("gecerli"), o["siparis_id"].alias("siparis_id"),
                  o["urun_id"].alias("urun_id"), o["birim_fiyat"].alias("birim_fiyat"))
-dar.persist(StorageLevel.DISK_ONLY)
 
 ozet = dar.agg(
     F.count("*").alias("toplam"),
@@ -85,7 +84,7 @@ karantina_sayi = toplam - temiz_sayi
 
 # Tekrar: temiz satırlar içinde aynı siparis_id'nin fazladan kopyaları (toplu_donusum.py ile aynı kural)
 temiz = dar.filter("gecerli")
-tekil_sayi = temiz.select("siparis_id").distinct().count()
+tekil_sayi = temiz.select(F.xxhash64("siparis_id").alias("h")).distinct().count()
 tekrar_sayi = temiz_sayi - tekil_sayi
 # Kusurlu satırlar az (~%0,2): içlerindeki birebir kopyalar ham metinden sayılır
 kirli_metin = ham.filter(kusurlu).select("satir")
@@ -128,7 +127,6 @@ print(f"Temiz tekil kayit       : {tekil_sayi:,}")
 print(f"Toplam kontrol          : {karantina_sayi:,} + {tekrar_sayi:,} + {tekil_sayi:,} = "
       f"{karantina_sayi + tekrar_sayi + tekil_sayi:,} (ham {toplam:,})")
 csv_yaz("kirli_veri.csv", ["kusur", "alan", "kayit_sayisi", "oran_yuzde", "islem"], satirlar)
-dar.unpersist()
 
 # ───────────────────────────── 2. Grafik verisi: toplu soru sonuçları
 print("\n=========== GRAFIK VERISI ===========")
