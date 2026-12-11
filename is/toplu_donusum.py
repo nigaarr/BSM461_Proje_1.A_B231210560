@@ -32,15 +32,17 @@ print(f"JSONL Okuma + Gruplama Sorgu Suresi: {t_json:.2f} saniye")
 
 # 2. Veri Temizleme ve Karantina Ayrimi
 print("\n--- 2. VERI TEMIZLEME, TEKILLESTIRME VE BOYUT JOIN ---")
-gecerli_kosul = (
+# coalesce(..., False): tur bos (null) iken isin() null doner; ~null da null oldugundan
+# o kayitlar hem kirli hem temiz filtresinden dusup "tekrar" sayisina karisiyordu.
+gecerli_kosul = F.coalesce(
     F.col("olay_zamani").isNotNull() &
     F.col("siparis_id").isNotNull() &
     F.col("magaza_id").isNotNull() &
     F.col("urun_id").isNotNull() &
     F.col("adet").isNotNull() & (F.col("adet") > 0) &
     F.col("birim_fiyat").isNotNull() & (F.col("birim_fiyat") > 0) &
-    F.col("tur").isin("satis", "iade", "stok_girisi")
-)
+    F.col("tur").isin("satis", "iade", "stok_girisi"),
+    F.lit(False))
 
 kirli_df = ham_df.filter(~gecerli_kosul)
 temiz_ham_df = ham_df.filter(gecerli_kosul)

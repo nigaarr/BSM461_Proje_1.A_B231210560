@@ -64,20 +64,33 @@ docker compose exec araclar python araclar/uretici.py --grup B231210560 --sablon
 14 günlük 3.000.000 olayı `s3://ham/satis/tarih=…/` altına, boyut tablolarını (`urunler.csv`,
 `magazalar.csv`) `s3://ham/boyut/satis/` altına yazar.
 
-### 4. Toplu hat (Adım 6, 8, 10) — sırayla çalıştırın
+### 4. Toplu hat (Adım 6, 8, 10, 13) — sırayla çalıştırın
 
 ```bash
 # JSONL → temizleme/karantina → tekilleştirme → boyut join → Parquet (tarih bölümlü) + boyut/süre ölçümü
-docker compose exec spark spark-submit toplu_donusum.py
+docker compose exec spark spark-submit is/toplu_donusum.py
 # İki toplu soru → s3a://tablolar/satis/toplu_*
-docker compose exec spark spark-submit toplu_sorular.py
+docker compose exec spark spark-submit is/toplu_sorular.py
 # explain(mode="formatted") çıktısı + servis tablosu okuma gecikmesi
-docker compose exec spark spark-submit adim8_analiz.py
+docker compose exec spark spark-submit is/adim8_analiz.py
+# Z2 kodek, Z3 bölümleme/tuzlama, Z5 performans kararı → kanit/olcumler.csv, kanit/explain-1.txt
+docker compose exec spark spark-submit is/adim6_7_8_olcum.py
 # Delta Lake: iki sürüm, DESCRIBE HISTORY, versionAsOf ile zaman yolculuğu
 docker compose exec spark spark-submit adim10_delta.py
 ```
 
 İş çalışırken Spark UI: <http://localhost:4040>
+
+**Veri kalitesi ve grafikler (Adım 13, Z10)** — toplu hattan sonra (akış grafiği isteniyorsa 6. adımdan sonra):
+
+```bash
+# Kusurları alan alan sayar (eksik alan / boş değer / tekrar) → kanit/kirli_veri.csv
+# ve grafik verisini dışa aktarır → kanit/toplu_q1.csv, toplu_q2_*.csv, (varsa) akis_olay_sayisi.csv
+docker compose exec spark spark-submit is/veri_kalitesi.py
+# Grafikler ve bulgu cümleleri (bilgisayarınızda; Python 3.10+)
+python -m pip install matplotlib
+python analiz/grafikler.py      # → kanit/grafik_*.png, kanit/grafik_bulgulari.txt
+```
 
 ### 5. Servis deposu (Adım 9)
 
@@ -126,10 +139,14 @@ docker compose --profile arama --profile pano --profile servis down -v  # durdur
 | Yol | İçerik |
 |---|---|
 | `docker-compose.yml`, `spark-defaults.conf`, `log4j2.properties`, `dogrula.sh`, `bin/`, `araclar/` | Başlangıç kitinden (değiştirilmedi) |
-| `is/` | Kitin iskeletleri (`toplu_is.py`, `akis_iskelet.py`, `dogrula_spark.py`) |
-| `toplu_donusum.py` | Adım 6 — ham → temiz Parquet, kirli kayıt karantinası, boyut ve süre ölçümü |
-| `toplu_sorular.py` | Adım 8 — iki toplu soru |
-| `adim8_analiz.py` | Adım 8 — `explain()` ve servis tablosu gecikmesi |
+| `is/` | Kitin iskeletleri (`toplu_is.py`, `akis_iskelet.py`, `dogrula_spark.py`) ve projenin toplu işleri (aşağıda) |
+| `is/toplu_donusum.py` | Adım 6 — ham → temiz Parquet, kirli kayıt karantinası, boyut ve süre ölçümü |
+| `is/toplu_sorular.py` | Adım 8 — iki toplu soru |
+| `is/adim8_analiz.py` | Adım 8 — `explain()` ve servis tablosu gecikmesi |
+| `is/adim6_7_8_olcum.py` | Z2 kodek, Z3 bölümleme/tuzlama, Z5 performans kararı ölçümleri |
+| `is/veri_kalitesi.py` | Adım 13 (Z10) — kirli veri tablosu ve grafik verisi |
+| `analiz/grafikler.py` | Adım 13 (Z10) — iki toplu soru grafiği (+ akış grafiği) ve bulgu cümleleri |
+| `analiz/z10_notlar.md` | Adım 13 (Z10) — KVKK notu ve kirli veri tablosunun açıklaması |
 | `adim9_servis.py` | Adım 9 — MongoDB veri modeli ve p99 ölçümü |
 | `adim10_delta.py` | Adım 10 — Delta Lake sürümleri ve zaman yolculuğu |
 | `akis_sorular.py` | Adım 11 — iki akış sorusu (Kafka → Spark → Delta) |
@@ -139,7 +156,7 @@ docker compose --profile arama --profile pano --profile servis down -v  # durdur
 
 ## Kitte yapılan değişiklikler
 
-`araclar/` ve `is/` klasörleri değiştirilmedi. `docker-compose.yml` dosyasında tek bir değişiklik var:
+`araclar/` klasörü ve `is/` içindeki kit iskeletleri değiştirilmedi. `docker-compose.yml` dosyasında tek bir değişiklik var:
 S3 (SeaweedFS) sağlık denetimi `localhost:9333/cluster/status` yerine önce `127.0.0.1:8333/status`
-adresini deniyor, o başarısız olursa kitin orijinal adresine düşüyor. Projeye ait bütün kod kök
-klasördeki betiklerdedir.
+adresini deniyor, o başarısız olursa kitin orijinal adresine düşüyor. Projeye ait kod kök klasördeki
+betiklerde, `is/` altındaki toplu işlerde ve `analiz/` klasöründedir.
