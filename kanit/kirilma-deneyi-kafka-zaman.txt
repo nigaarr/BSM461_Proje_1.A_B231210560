@@ -1,0 +1,18 @@
+20:04:46  DENEY: kafka · konu satislar-kirilma-20261211-200446 · S3 kökü s3a://tablolar/kirilma/20261211-200446
+20:04:48  Konu oluşturuldu (4 bölüm)
+20:04:48  Akış işi başlatıldı (en fazla 480 sn)
+20:05:03  Akış sorguları çalışıyor
+20:05:03  Üretici başlatıldı (50 olay/sn, 300 sn)
+20:06:03  KIRILMA: docker compose stop kafka
+20:07:05  Kafka 60 sn kapalı kaldı; akış işinin durumu: Running
+20:07:05  KURTARMA: docker compose start kafka
+20:07:35  Kafka başladıktan 30 sn sonra akış işinin durumu: Running
+20:10:04  Üretici bitti
+20:13:04  Akış işi bitti
+20:13:06  ─── ÖZET ───
+20:13:06  Üretici: ✓ toplam 15.000 olay
+20:13:06  Kafka konusundaki mesaj (tekrarlar dahil): 15028
+20:13:06  Spark Q1'in okuduğu satır (yığınların toplamı; yeniden işlenen yığın iki kez sayılır): 15028
+20:13:06  Q1 yığın sayısı: 13 · en uzun yığın: 66970 ms · en çok geride kalan ofset (bölüm başına): 0
+20:13:06  Akış günlüğünde hata satırı yok
+20:13:06  Kanıt dosyaları: kanit\kirilma-deneyi-kafka-*
