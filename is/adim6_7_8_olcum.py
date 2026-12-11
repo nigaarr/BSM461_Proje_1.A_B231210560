@@ -85,6 +85,7 @@ for anahtar in ["urun_id", "magaza_id", "tarih"]:
     en_dolu_ort_oran = max(sayilar) / (sum(sayilar) / 8.0)
     
     print(f"Anahtar: {anahtar:10s} | En Buyuk Pay: %{en_buyuk_pay:5.2f} ({en_buyuk_satir[anahtar]}) | En Dolu/Ort (8 bolum): {en_dolu_ort_oran:.2f}x")
+    olcum_satirlari.append(["Z3_Bolumleme", f"{anahtar}_en_buyuk_anahtar_payi", 1, round(en_buyuk_pay, 2), "yuzde"])
     olcum_satirlari.append(["Z3_Bolumleme", f"{anahtar}_en_dolu_ort_orani", 1, round(en_dolu_ort_oran, 2), "kat"])
 
 # Tuzlama (Salting) Oncesi ve Sonrasi Olcumu (urun_id icin 0..7 tuz)
@@ -156,15 +157,12 @@ olcum_satirlari.append(["Z5_Toplu", "once_200part_sortmerge_ort_sn", 3, round(or
 olcum_satirlari.append(["Z5_Toplu", "sonra_8part_broadcast_ort_sn", 3, round(ort_sonra, 2), "saniye"])
 
 # Tum olcumleri kanit/olcumler.csv dosyasina ekle
-csv_yol = "/kit/kanit/olcumler.csv"
-dosya_var = os.path.exists(csv_yol)
-with open(csv_yol, "a", newline="", encoding="utf-8") as f_csv:
-    writer = csv.writer(f_csv)
-    if not dosya_var:
-        writer.writerow(["Bilesen", "Metrik", "Tekrar", "Sonuc", "Birim"])
-    writer.writerows(olcum_satirlari)
+zaman = time.strftime("%Y-%m-%d %H:%M")
+with open("/kit/kanit/olcumler.csv", "a", newline="", encoding="utf-8") as f_csv:
+    csv.writer(f_csv).writerows([s + [f"is/adim6_7_8_olcum.py {zaman}"] for s in olcum_satirlari])
 
 print("kanit/olcumler.csv guncellendi.")
-print("\nSpark UI goruntusu almak icin 60 saniye bekleniyor (http://localhost:4040)...")
-time.sleep(60)
+print("\nSpark UI goruntusu icin 120 sn bekleniyor: http://localhost:4040 -> Stages -> en uzun asamaya tiklayin "
+      "(Summary Metrics: gorev suresi dagilimi) ve ekran goruntusunu kanit/spark_ui_2.png olarak kaydedin.")
+time.sleep(120)
 spark.stop()

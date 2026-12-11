@@ -13,6 +13,7 @@ Sonra      : python analiz/grafikler.py
 """
 import csv
 import os
+import time
 
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
@@ -127,6 +128,17 @@ print(f"Temiz tekil kayit       : {tekil_sayi:,}")
 print(f"Toplam kontrol          : {karantina_sayi:,} + {tekrar_sayi:,} + {tekil_sayi:,} = "
       f"{karantina_sayi + tekrar_sayi + tekil_sayi:,} (ham {toplam:,})")
 csv_yaz("kirli_veri.csv", ["kusur", "alan", "kayit_sayisi", "oran_yuzde", "islem"], satirlar)
+eksik_top = sum(ozet["eksik_" + x] for x in ALANLAR)
+bos_top = sum(ozet["bos_" + x] for x in ALANLAR)
+with open(f"{KANIT}/olcumler.csv", "a", newline="", encoding="utf-8") as f:
+    kaynak = f"is/veri_kalitesi.py {time.strftime('%Y-%m-%d %H:%M')}"
+    csv.writer(f).writerows([
+        ["Z10_Kalite", "eksik_alan_toplam", 1, eksik_top, "alan", kaynak],
+        ["Z10_Kalite", "bos_deger_toplam", 1, bos_top, "alan", kaynak],
+        ["Z10_Kalite", "karantina_kayit", 1, karantina_sayi, "kayit", kaynak],
+        ["Z10_Kalite", "tekrar_kayit", 1, tekrar_sayi, "kayit", kaynak],
+        ["Z10_Kalite", "temiz_tekil_kayit", 1, tekil_sayi, "kayit", kaynak],
+    ])
 
 # ───────────────────────────── 2. Grafik verisi: toplu soru sonuçları
 print("\n=========== GRAFIK VERISI ===========")

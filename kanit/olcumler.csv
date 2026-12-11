@@ -1,28 +1,53 @@
-﻿Metrik,Değer
-Ortalama Sorgu Gecikmesi (ms),0.42
-p99 Sorgu Gecikmesi (ms),1.33
-p99 Sorgu Gecikmesi Hedefi (ms),<=2000
-Z2_Kodek,snappy_boyut_mb,1,68.6,MB
-Z2_Kodek,snappy_okuma_sn,3,1.05,saniye
-Z2_Kodek,zstd_boyut_mb,1,48.14,MB
-Z2_Kodek,zstd_okuma_sn,3,0.47,saniye
-Z2_Kodek,gzip_boyut_mb,1,46.75,MB
-Z2_Kodek,gzip_okuma_sn,3,0.44,saniye
-Z3_Bolumleme,urun_id_en_dolu_ort_orani,1,2.83,kat
-Z3_Bolumleme,magaza_id_en_dolu_ort_orani,1,2.0,kat
-Z3_Bolumleme,tarih_en_dolu_ort_orani,1,2.2,kat
-Z3_Bolumleme,urun_id_tuzlama_sonrasi_oran,1,1.36,kat
-Z5_Toplu,once_200part_sortmerge_ort_sn,3,1.65,saniye
-Z5_Toplu,sonra_8part_broadcast_ort_sn,3,0.27,saniye
-Z2_Kodek,snappy_boyut_mb,1,68.6,MB
-Z2_Kodek,snappy_okuma_sn,3,0.86,saniye
-Z2_Kodek,zstd_boyut_mb,1,48.14,MB
-Z2_Kodek,zstd_okuma_sn,3,0.43,saniye
-Z2_Kodek,gzip_boyut_mb,1,46.75,MB
-Z2_Kodek,gzip_okuma_sn,3,0.39,saniye
-Z3_Bolumleme,urun_id_en_dolu_ort_orani,1,2.83,kat
-Z3_Bolumleme,magaza_id_en_dolu_ort_orani,1,2.0,kat
-Z3_Bolumleme,tarih_en_dolu_ort_orani,1,2.2,kat
-Z3_Bolumleme,urun_id_tuzlama_sonrasi_oran,1,1.36,kat
-Z5_Toplu,once_200part_sortmerge_ort_sn,3,1.81,saniye
-Z5_Toplu,sonra_8part_broadcast_ort_sn,3,0.34,saniye
+﻿Bilesen,Metrik,Tekrar,Sonuc,Birim,Kaynak
+Z1_Olcek,ham_satir,1,3000000,olay,kanit/cikti_toplu_donusum.txt
+Z1_Olcek,ham_jsonl_boyut,1,440.85,MiB,kanit/cikti_toplu_donusum.txt
+Z1_Olcek,olay_basina_bayt,1,154,bayt,hesap: 440.85 MiB x 1048576 / 3000000 (kanit/cikti_toplu_donusum.txt)
+Z2_Bicim,jsonl_sorgu_sn,1,5.74,saniye,kanit/cikti_toplu_donusum.txt
+Z2_Bicim,parquet_sorgu_sn,1,1.16,saniye,kanit/cikti_toplu_donusum.txt
+Z2_Bicim,parquet_hizlanma,1,4.96,kat,kanit/cikti_toplu_donusum.txt
+Z2_Bicim,temiz_parquet_snappy_boyut,1,70.60,MiB,kanit/cikti_toplu_donusum.txt (tarih bolumlu)
+Z2_Bicim,depolama_tasarrufu,1,84.0,yuzde,kanit/cikti_toplu_donusum.txt
+Z2_Bicim,parquet_yazim_sn,1,30.03,saniye,kanit/cikti_toplu_donusum.txt
+Z4_NesneDeposu,ham_jsonl_dosya_sayisi,1,14,dosya,kanit/cikti_toplu_donusum.txt
+Z4_NesneDeposu,temiz_parquet_dosya_sayisi,1,112,dosya,kanit/cikti_toplu_donusum.txt (birlestirme oncesi)
+Z4_NesneDeposu,temiz_parquet_ort_dosya,1,0.63,MiB,kanit/cikti_toplu_donusum.txt (birlestirme oncesi)
+Z10_Kalite,kirli_kayit,1,5997,kayit,kanit/cikti_toplu_donusum.txt
+Z10_Kalite,tekrar_kayit,1,5987,kayit,kanit/cikti_toplu_donusum.txt
+Z10_Kalite,temiz_tekil_kayit,1,2988016,kayit,kanit/cikti_toplu_donusum.txt
+Z2_Kodek,snappy_boyut_mb,1,68.6,MB,is/adim6_7_8_olcum.py 1. calistirma (bolumsuz yazim)
+Z2_Kodek,snappy_okuma_sn,3,1.05,saniye,is/adim6_7_8_olcum.py 1. calistirma
+Z2_Kodek,zstd_boyut_mb,1,48.14,MB,is/adim6_7_8_olcum.py 1. calistirma
+Z2_Kodek,zstd_okuma_sn,3,0.47,saniye,is/adim6_7_8_olcum.py 1. calistirma
+Z2_Kodek,gzip_boyut_mb,1,46.75,MB,is/adim6_7_8_olcum.py 1. calistirma
+Z2_Kodek,gzip_okuma_sn,3,0.44,saniye,is/adim6_7_8_olcum.py 1. calistirma
+Z3_Bolumleme,urun_id_en_dolu_ort_orani,1,2.83,kat,is/adim6_7_8_olcum.py 1. calistirma
+Z3_Bolumleme,magaza_id_en_dolu_ort_orani,1,2.0,kat,is/adim6_7_8_olcum.py 1. calistirma
+Z3_Bolumleme,tarih_en_dolu_ort_orani,1,2.2,kat,is/adim6_7_8_olcum.py 1. calistirma
+Z3_Bolumleme,urun_id_tuzlama_sonrasi_oran,1,1.36,kat,is/adim6_7_8_olcum.py 1. calistirma
+Z5_Toplu,once_200part_sortmerge_ort_sn,3,1.65,saniye,is/adim6_7_8_olcum.py 1. calistirma
+Z5_Toplu,sonra_8part_broadcast_ort_sn,3,0.27,saniye,is/adim6_7_8_olcum.py 1. calistirma
+Z2_Kodek,snappy_boyut_mb,1,68.6,MB,is/adim6_7_8_olcum.py 2. calistirma (bolumsuz yazim)
+Z2_Kodek,snappy_okuma_sn,3,0.86,saniye,is/adim6_7_8_olcum.py 2. calistirma
+Z2_Kodek,zstd_boyut_mb,1,48.14,MB,is/adim6_7_8_olcum.py 2. calistirma
+Z2_Kodek,zstd_okuma_sn,3,0.43,saniye,is/adim6_7_8_olcum.py 2. calistirma
+Z2_Kodek,gzip_boyut_mb,1,46.75,MB,is/adim6_7_8_olcum.py 2. calistirma
+Z2_Kodek,gzip_okuma_sn,3,0.39,saniye,is/adim6_7_8_olcum.py 2. calistirma
+Z3_Bolumleme,urun_id_en_dolu_ort_orani,1,2.83,kat,is/adim6_7_8_olcum.py 2. calistirma
+Z3_Bolumleme,magaza_id_en_dolu_ort_orani,1,2.0,kat,is/adim6_7_8_olcum.py 2. calistirma
+Z3_Bolumleme,tarih_en_dolu_ort_orani,1,2.2,kat,is/adim6_7_8_olcum.py 2. calistirma
+Z3_Bolumleme,urun_id_tuzlama_sonrasi_oran,1,1.36,kat,is/adim6_7_8_olcum.py 2. calistirma
+Z5_Toplu,once_200part_sortmerge_ort_sn,3,1.81,saniye,is/adim6_7_8_olcum.py 2. calistirma
+Z5_Toplu,sonra_8part_broadcast_ort_sn,3,0.34,saniye,is/adim6_7_8_olcum.py 2. calistirma
+Z6_Servis,mongo_ort_sorgu_ms,100,0.42,ms,adim9_servis.py eski surum (3 elle yazilmis belge) - gercek veriyle yeniden olculecek
+Z6_Servis,mongo_p99_sorgu_ms,100,1.33,ms,adim9_servis.py eski surum (3 elle yazilmis belge) - gercek veriyle yeniden olculecek
+Z6_Servis,p99_hedef_ms,-,2000,ms,kanit/senaryo.txt
+Z11_Kirilma,kafka_kesinti_uretilen_olay,1,15000,olay,kanit/kirilma-deneyi-kafka-zaman.txt
+Z11_Kirilma,kafka_kesinti_kafkadaki_mesaj,1,15028,mesaj,kanit/kirilma-deneyi-kafka-zaman.txt
+Z11_Kirilma,kafka_kesinti_spark_okunan,1,15028,satir,kanit/kirilma-deneyi-kafka-zaman.txt
+Z11_Kirilma,kafka_kesinti_en_uzun_yigin,1,66970,ms,kanit/kirilma-deneyi-kafka-ilerleme.jsonl (yigin 3)
+Z11_Kirilma,kafka_kesinti_toparlanma_yigini,1,4658,satir,kanit/kirilma-deneyi-kafka-ilerleme.jsonl (yigin 4)
+Z3_Bolumleme,kafka_urun1_payi,1,19.9,yuzde,kanit/kusur_ornekleri.txt (10366 mesaj)
+Z3_Bolumleme,kafka_en_dolu_bolum_ort_orani,1,1.24,kat,kanit/kusur_ornekleri.txt (3 bolum)
+Z10_Kalite,kafka_gec_olay_orani,1,5.77,yuzde,kanit/kusur_ornekleri.txt
+Z10_Kalite,kafka_tekrar_orani,1,0.15,yuzde,kanit/kusur_ornekleri.txt
+Z10_Kalite,kafka_kirli_orani,1,0.19,yuzde,kanit/kusur_ornekleri.txt

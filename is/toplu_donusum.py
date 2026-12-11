@@ -1,3 +1,5 @@
+import csv
+import os
 import time
 from pyspark.sql import SparkSession
 from pyspark.sql.types import StructType, StructField, StringType, IntegerType, DoubleType
@@ -18,6 +20,17 @@ sema = StructType([
     StructField("birim_fiyat", DoubleType(), True),
     StructField("tur", StringType(), True),
 ])
+
+def olcum_ekle(satirlar, kaynak):
+    """kanit/olcumler.csv'ye [Bilesen, Metrik, Tekrar, Sonuc, Birim] satırları + Kaynak sütunu ekler."""
+    yol = "/kit/kanit/olcumler.csv"
+    yeni = not os.path.exists(yol)
+    with open(yol, "a", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        if yeni:
+            w.writerow(["Bilesen", "Metrik", "Tekrar", "Sonuc", "Birim", "Kaynak"])
+        w.writerows([list(s) + [f"{kaynak} {time.strftime('%Y-%m-%d %H:%M')}"] for s in satirlar])
+
 
 print("--- 1. HAM JSONL OKUMA VE SORGU HIZI OLCUMU ---")
 t0 = time.time()
@@ -73,7 +86,9 @@ print(f"Temiz Tekil Kayit: {tekil_sayisi:,}")
 print("\n--- 3. PARQUET FORMATINDA S3'E YAZIM ---")
 t_yaz_bas = time.time()
 kirli_df.write.mode("overwrite").parquet("s3a://islenmis/satis/kirli_kayitlar")
-zengin_df.write.mode("overwrite").partitionBy("tarih").parquet("s3a://islenmis/satis/temiz")
+# Küçük dosya birleştirme (Z4): repartition("tarih") her tarih klasörüne tek dosya yazar
+# (önceki çalıştırmada 14 tarih x 8 görev = 112 dosya, ortalama 0,63 MiB idi).
+zengin_df.repartition("tarih").write.mode("overwrite").partitionBy("tarih").parquet("s3a://islenmis/satis/temiz")
 t_yaz = time.time() - t_yaz_bas
 print(f"Parquet Yazim Suresi: {t_yaz:.2f} saniye")
 
@@ -118,4 +133,22 @@ print(f"Depolama Tasarrufu : %{(1 - pq_mb/ham_mb)*100:.1f}")
 print(f"JSONL Sorgu Suresi : {t_json:.2f} sn")
 print(f"Parquet Sorgu Sure : {t_pq:.2f} sn ({t_json / max(t_pq, 0.01):.2f}x daha hizli)")
 print("======================================================")
+olcum_ekle([
+    ["Z1_Olcek", "ham_satir", 1, toplam_ham_sayisi, "olay"],
+    ["Z1_Olcek", "ham_jsonl_boyut", 1, round(ham_mb, 2), "MiB"],
+    ["Z1_Olcek", "olay_basina_bayt", 1, round(ham_mb * 1024 ** 2 / toplam_ham_sayisi), "bayt"],
+    ["Z2_Bicim", "jsonl_sorgu_sn", 1, round(t_json, 2), "saniye"],
+    ["Z2_Bicim", "parquet_sorgu_sn", 1, round(t_pq, 2), "saniye"],
+    ["Z2_Bicim", "parquet_hizlanma", 1, round(t_json / max(t_pq, 0.01), 2), "kat"],
+    ["Z2_Bicim", "temiz_parquet_snappy_boyut", 1, round(pq_mb, 2), "MiB"],
+    ["Z2_Bicim", "depolama_tasarrufu", 1, round((1 - pq_mb / ham_mb) * 100, 1), "yuzde"],
+    ["Z2_Bicim", "parquet_yazim_sn", 1, round(t_yaz, 2), "saniye"],
+    ["Z4_NesneDeposu", "ham_jsonl_dosya_sayisi", 1, ham_dosya, "dosya"],
+    ["Z4_NesneDeposu", "temiz_parquet_dosya_sayisi", 1, pq_dosya, "dosya"],
+    ["Z4_NesneDeposu", "temiz_parquet_ort_dosya", 1, round(ort_pq_mb, 2), "MiB"],
+    ["Z10_Kalite", "kirli_kayit", 1, kirli_sayisi, "kayit"],
+    ["Z10_Kalite", "tekrar_kayit", 1, tekrar_sayisi, "kayit"],
+    ["Z10_Kalite", "temiz_tekil_kayit", 1, tekil_sayisi, "kayit"],
+], "is/toplu_donusum.py")
+print("kanit/olcumler.csv guncellendi.")
 spark.stop()
