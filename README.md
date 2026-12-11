@@ -5,8 +5,8 @@
 | **Grup kodu** | `B231210560` |
 | **Şube** | 1.A |
 | **Şablon** | Şablon 2 — Gerçek zamanlı satış ve stok takibi (`--sablon satis`) |
-| **Üyeler** | Javid Ahmadzada (`B231210560`) · Nigar Abdullayeva (`B231210561`) · Rafig Abdullayev (`B231210566`) |
-| **Rapor** | `rapor/`|
+| **Üyeler** | Javid Ahmadzade (`B231210560`) · Nigar Abdullayeva (`B231210561`) · Rafig Abdullayev (`B231210566`) |
+| **Rapor / sunum** | `rapor/` (rapor PDF ve `…_sunum.pdf`) |
 
 Bir mağaza zincirinin satış, iade ve stok girişi olaylarını Kafka üzerinden gerçek zamanlı işleyen
 (kritik stok uyarısı, saatlik ciro) ve 14 günlük geçmiş veri üzerinde Spark ile toplu analiz yapan
@@ -87,14 +87,14 @@ docker compose exec spark spark-submit is/adim6_7_8_olcum.py
 docker compose exec spark spark-submit adim10_delta.py --mod surum
 # Yarıda kesme deneyi: önce Delta, sonra aynısı çıplak Parquet ile (--bicim parquet)
 docker compose exec spark spark-submit adim10_delta.py --mod hazirla --bicim delta
-docker compose exec spark spark-submit adim10_delta.py --mod kesinti --bicim delta   # ilerlemeyi görünce Ctrl+C
+docker compose exec spark spark-submit adim10_delta.py --mod kesinti --bicim delta   # "Üste yazma başladı"dan 10–15 sn sonra Ctrl+C
 docker compose exec spark spark-submit adim10_delta.py --mod kontrol --bicim delta
 docker compose exec spark spark-submit adim10_delta.py --mod hazirla --bicim parquet
-docker compose exec spark spark-submit adim10_delta.py --mod kesinti --bicim parquet # ilerlemeyi görünce Ctrl+C
+docker compose exec spark spark-submit adim10_delta.py --mod kesinti --bicim parquet # "Üste yazma başladı"dan 10–15 sn sonra Ctrl+C
 docker compose exec spark spark-submit adim10_delta.py --mod kontrol --bicim parquet
 ```
 
-İş çalışırken Spark UI: <http://localhost:4040>
+İş çalışırken Spark UI: <http://localhost:4040> (ekran görüntüleri: `kanit/spark-ui-*.png`)
 
 **Veri kalitesi ve grafikler (Adım 13, Z10)** — toplu hattan sonra (akış grafiği isteniyorsa 6. adımdan sonra):
 
@@ -153,6 +153,7 @@ kaçırdığı olay, fark < 0: iki kez sayılan olay) → `kanit/olcumler.csv` (
 docker compose exec araclar python araclar/uretici.py --grup B231210560 --sablon satis --hiz 50 --sure 300 --konu satislar_gec_kart
 docker compose exec spark spark-submit akis_sorular.py --konu satislar_gec_kart --kok s3a://tablolar/deney_gec_kart --sifirla --sure 420
 docker compose exec spark spark-submit is/adim11_akis_olcum.py --konu satislar_gec_kart --kok s3a://tablolar/deney_gec_kart --etiket gec_kart --gonderilen <N>
+# <N>: üreticinin son satırındaki "✓ toplam N olay" sayısı
 # aynısı --gec-orani 0.3 ile: konu satislar_gec_030, kök s3a://tablolar/deney_gec_030, etiket gec_030
 
 # Yeniden başlatma deneyi — geç veri kapalı (fark yalnızca kayıp/çift sayımı göstersin), asıl konu ve kök
@@ -185,7 +186,7 @@ docker compose --profile arama --profile pano --profile servis down -v  # durdur
 
 | Yol | İçerik |
 |---|---|
-| `docker-compose.yml`, `spark-defaults.conf`, `log4j2.properties`, `dogrula.sh`, `bin/`, `araclar/` | Başlangıç kitinden (değiştirilmedi) |
+| `docker-compose.yml`, `spark-defaults.conf`, `log4j2.properties`, `dogrula.sh`, `bin/`, `araclar/` | Başlangıç kitinden (`docker-compose.yml`'deki tek değişiklik aşağıda; diğerleri değiştirilmedi) |
 | `is/` | Kitin iskeletleri (`toplu_is.py`, `akis_iskelet.py`, `dogrula_spark.py`) ve projenin toplu işleri (aşağıda) |
 | `is/toplu_donusum.py` | Adım 6 — ham → temiz Parquet, kirli kayıt karantinası, boyut ve süre ölçümü |
 | `is/toplu_sorular.py` | Adım 8 — iki toplu soru |
@@ -202,8 +203,8 @@ docker compose --profile arama --profile pano --profile servis down -v  # durdur
 | `adim10_delta.py` | Adım 10 — Delta Lake sürümleri, zaman yolculuğu ve Ctrl+C atomiklik deneyi |
 | `akis_sorular.py` | Adım 11 — iki akış sorusu (Kafka → Spark → Delta) |
 | `is/adim11_akis_olcum.py` | Adım 11 — geç veri ve yeniden başlatma deneylerinin sayım ölçümü |
-| `kanit/` | Ekran görüntüleri, senaryo kartı, ölçümler (`olcumler.csv`) |
-| `rapor/` | Proje raporu ve ödev yönergesi |
+| `kanit/` | `ortam.png` (doğrulama), `senaryo.txt`, `spark-ui-*.png`, `explain-*.txt`, `olcumler.csv` (bütün ölçümler), `kirilma-deneyi-*` (Z11 kanıtı) ve adım çıktıları |
+| `rapor/` | Proje raporu, sunum ve ödev yönergesi |
 
 ## Kitte yapılan değişiklikler
 

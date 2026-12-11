@@ -163,6 +163,6 @@ with open("/kit/kanit/olcumler.csv", "a", newline="", encoding="utf-8") as f_csv
 
 print("kanit/olcumler.csv guncellendi.")
 print("\nSpark UI goruntusu icin 120 sn bekleniyor: http://localhost:4040 -> Stages -> en uzun asamaya tiklayin "
-      "(Summary Metrics: gorev suresi dagilimi) ve ekran goruntusunu kanit/spark_ui_2.png olarak kaydedin.")
+      "(Summary Metrics: gorev suresi dagilimi) ve ekran goruntusunu kanit/spark-ui-2.png olarak kaydedin.")
 time.sleep(120)
 spark.stop()

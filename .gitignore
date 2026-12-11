@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 .DS_Store
 spark-warehouse/
+
+# Word/Office kilit dosyaları
+~$*
