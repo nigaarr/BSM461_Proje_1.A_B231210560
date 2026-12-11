@@ -1,0 +1,119 @@
+== Physical Plan ==
+AdaptiveSparkPlan (19)
++- Sort (18)
+   +- Exchange (17)
+      +- HashAggregate (16)
+         +- Exchange (15)
+            +- HashAggregate (14)
+               +- Project (13)
+                  +- BroadcastHashJoin Inner BuildRight (12)
+                     :- Project (8)
+                     :  +- BroadcastHashJoin Inner BuildRight (7)
+                     :     :- Project (3)
+                     :     :  +- Filter (2)
+                     :     :     +- Scan parquet  (1)
+                     :     +- BroadcastExchange (6)
+                     :        +- Filter (5)
+                     :           +- Scan csv  (4)
+                     +- BroadcastExchange (11)
+                        +- Filter (10)
+                           +- Scan csv  (9)
+
+
+(1) Scan parquet 
+Output [5]: [magaza_id#0, urun_id#1, tur#6, tutar#12, tarih#13]
+Batched: true
+Location: InMemoryFileIndex [s3a://islenmis/satis/temiz]
+PartitionFilters: [isnotnull(tarih#13), (tarih#13 >= 2026-11-27)]
+PushedFilters: [IsNotNull(tur), EqualTo(tur,satis), IsNotNull(urun_id), IsNotNull(magaza_id)]
+ReadSchema: struct<magaza_id:int,urun_id:int,tur:string,tutar:double>
+
+(2) Filter
+Input [5]: [magaza_id#0, urun_id#1, tur#6, tutar#12, tarih#13]
+Condition : (((isnotnull(tur#6) AND (tur#6 = satis)) AND isnotnull(urun_id#1)) AND isnotnull(magaza_id#0))
+
+(3) Project
+Output [3]: [magaza_id#0, urun_id#1, tutar#12]
+Input [5]: [magaza_id#0, urun_id#1, tur#6, tutar#12, tarih#13]
+
+(4) Scan csv 
+Output [2]: [urun_id#45, kategori#46]
+Batched: false
+Location: InMemoryFileIndex [s3a://ham/boyut/satis/urunler.csv]
+PushedFilters: [IsNotNull(urun_id)]
+ReadSchema: struct<urun_id:int,kategori:string>
+
+(5) Filter
+Input [2]: [urun_id#45, kategori#46]
+Condition : isnotnull(urun_id#45)
+
+(6) BroadcastExchange
+Input [2]: [urun_id#45, kategori#46]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=2608]
+
+(7) BroadcastHashJoin
+Left keys [1]: [urun_id#1]
+Right keys [1]: [urun_id#45]
+Join type: Inner
+Join condition: None
+
+(8) Project
+Output [3]: [magaza_id#0, tutar#12, kategori#46]
+Input [5]: [magaza_id#0, urun_id#1, tutar#12, urun_id#45, kategori#46]
+
+(9) Scan csv 
+Output [2]: [magaza_id#70, sehir#71]
+Batched: false
+Location: InMemoryFileIndex [s3a://ham/boyut/satis/magazalar.csv]
+PushedFilters: [IsNotNull(magaza_id)]
+ReadSchema: struct<magaza_id:int,sehir:string>
+
+(10) Filter
+Input [2]: [magaza_id#70, sehir#71]
+Condition : isnotnull(magaza_id#70)
+
+(11) BroadcastExchange
+Input [2]: [magaza_id#70, sehir#71]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=2612]
+
+(12) BroadcastHashJoin
+Left keys [1]: [magaza_id#0]
+Right keys [1]: [magaza_id#70]
+Join type: Inner
+Join condition: None
+
+(13) Project
+Output [3]: [tutar#12, kategori#46, sehir#71]
+Input [5]: [magaza_id#0, tutar#12, kategori#46, magaza_id#70, sehir#71]
+
+(14) HashAggregate
+Input [3]: [tutar#12, kategori#46, sehir#71]
+Keys [2]: [sehir#71, kategori#46]
+Functions [2]: [partial_sum(tutar#12), partial_count(1)]
+Aggregate Attributes [2]: [sum#1120, count#1121L]
+Results [4]: [sehir#71, kategori#46, sum#1122, count#1123L]
+
+(15) Exchange
+Input [4]: [sehir#71, kategori#46, sum#1122, count#1123L]
+Arguments: hashpartitioning(sehir#71, kategori#46, 8), ENSURE_REQUIREMENTS, [plan_id=2617]
+
+(16) HashAggregate
+Input [4]: [sehir#71, kategori#46, sum#1122, count#1123L]
+Keys [2]: [sehir#71, kategori#46]
+Functions [2]: [sum(tutar#12), count(1)]
+Aggregate Attributes [2]: [sum(tutar#12)#1112, count(1)#1114L]
+Results [4]: [sehir#71, kategori#46, sum(tutar#12)#1112 AS toplam_ciro#1113, count(1)#1114L AS islem#1115L]
+
+(17) Exchange
+Input [4]: [sehir#71, kategori#46, toplam_ciro#1113, islem#1115L]
+Arguments: rangepartitioning(toplam_ciro#1113 DESC NULLS LAST, 8), ENSURE_REQUIREMENTS, [plan_id=2620]
+
+(18) Sort
+Input [4]: [sehir#71, kategori#46, toplam_ciro#1113, islem#1115L]
+Arguments: [toplam_ciro#1113 DESC NULLS LAST], true, 0
+
+(19) AdaptiveSparkPlan
+Output [4]: [sehir#71, kategori#46, toplam_ciro#1113, islem#1115L]
+Arguments: isFinalPlan=false
+
+
